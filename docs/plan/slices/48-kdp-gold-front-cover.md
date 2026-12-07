@@ -1,4 +1,4 @@
-### Slice 47 — Amazon KDP: a gold storybook title and the author's name on the front cover
+### Slice 48 — Amazon KDP: a gold storybook title and the author's name on the front cover
 
 *Built 2026-12-07 on `feat/kdp-gold-front-cover`, not merged, look on a printed proof not yet checked.*
 
@@ -6,7 +6,7 @@
 `src/PrintTheDamnBook.Kdp/KdpFonts.cs`, `src/PrintTheDamnBook.Kdp/PrintTheDamnBook.Kdp.csproj`, `src/PrintTheDamnBook.Kdp/Cover/`,
 `src/PrintTheDamnBook.Core/Kdp/` (cover wording, text-box maths, `KdpBookSettings`), `src/PrintTheDamnBook.Cli/`,
 `tests/PrintTheDamnBook.Core.Tests/`, `tests/PrintTheDamnBook.Kdp.Tests/`, `.claude/agents/kdp-crop-check.md`, `.claude/skills/kdp-crop/`,
-`docs/plan/slices/47-kdp-gold-front-cover.md` (new)
+`docs/plan/slices/48-kdp-gold-front-cover.md` (new)
 
 **Migrations:** none
 
@@ -95,7 +95,7 @@ Findings files (outside the repo):
 
 #### For CLAUDE.md
 
-- Replace "The front carries the title only; the credits are on the back." with "The front carries the gold Cinzel title and the author line (Slice 47: docs/plan/slices/47-kdp-gold-front-cover.md); the credits are on the back."
+- Replace "The front carries the title only; the credits are on the back." with "The front carries the gold Cinzel title and the author line (Slice 48: docs/plan/slices/48-kdp-gold-front-cover.md); the credits are on the back."
 
 #### Not yet verified
 
