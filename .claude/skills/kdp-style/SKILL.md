@@ -35,11 +35,14 @@ place; see `kdp-build`). English books only for now (Slice 46: other languages g
 4. **Apply** with one run (it also rewrites the sheet so the folder is ready to build):
 
    ```powershell
-   dotnet run --project src/PrintTheDamnBook.Cli -- kdp <book.dino> --language <code> --speaker "Seagull=#0E6B78" --speaker "Kathryn=#1F4FA0" --main-character "Kathryn=the hero, in every picture" --title-picture 4=0.52,0.38,0.8 --style-sheet --out tmp/kdp-out/<book>-<code>
+   dotnet run --project src/PrintTheDamnBook.Cli -- kdp <book.dino> --language <code> --speaker "Seagull=#0E7490" --speaker "Kathryn=#047857" --main-character "Kathryn=the hero, in every picture" --title-picture 4=0.52,0.38,0.8 --style-sheet --out tmp/kdp-out/<book>-<code>
    ```
 
-   The tool refuses a colour that fails the rules (not dark enough on white or on a page tint, red, too close to another speaker or a triplet colour) with the reason
-   and writes nothing; a refused colour goes back to the agent once with that reason (a fresh agent, the one speaker only), and if it is refused again the speaker
+   **A speaker colour is only one of the owner's seven (Slice 49), never a dark neutral** (all pass 4.5:1 on white; they are the owner's pick and are exempt from the red and the 0.10 distance rules, only contrast is checked):
+   Cinnamon `#9A3412`, Emerald `#047857`, Cyan `#0E7490`, Orchid `#9333EA`, Berry pink `#BE185D`, Magenta `#A21CAF`, Royal blue `#1D4ED8`. Tell the agent to pick from
+   these, the best fit per character, all different within the book; with more than seven speakers the extra ones keep the generated fallback (never near-black).
+   The tool refuses a colour outside the list ("<hex> is not one of the speaker colours: ...") and writes nothing; a colour already saved in `kdp.json` stays and is
+   still read when it passes the old rules (not dark enough on white or on a page tint, red, too close to another speaker). After a refusal: a refused colour goes back to the agent once with that reason (a fresh agent, the one speaker only), and if it is refused again the speaker
    is reported as an owner question and keeps the fallback colour. `--speaker "<name>=clear"`, `--main-character clear` and `--title-picture clear` remove a saved
    choice (only in redo-all mode). The choices are saved in `kdp.json` (written last), so every later run keeps them.
 5. **Check the title circle once.** Build with `--previews` (the apply run of step 4 plus `--previews`, or one more run) so `previews/interior/page-01.png` exists, then dispatch a

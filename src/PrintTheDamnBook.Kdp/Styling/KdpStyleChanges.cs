@@ -39,6 +39,7 @@ public sealed record KdpStyleChanges(IReadOnlyDictionary<string, string?>? Speak
 
     private KdpBookSettings ApplySpeakers(KdpBookSettings settings, IReadOnlyList<string> cast)
     {
+        var chosen = new List<string>();
         foreach (var (name, color) in Speakers ?? new Dictionary<string, string?>())
         {
             if (color is not null)
@@ -46,9 +47,14 @@ public sealed record KdpStyleChanges(IReadOnlyDictionary<string, string?>? Speak
                 EnsureInCast("--speaker", name, cast);
             }
 
-            if (color is not null && SpeakerColourRules.Check(color, [], []) is { } why)
+            if (color is not null && SpeakerColourRules.Check(color, [], chosen, againstTriplets: !SpeakerColourRules.IsOwnerColour(color)) is { } why)
             {
                 throw new KdpException($"--speaker {name}={color} is refused: {why}");
+            }
+
+            if (color is not null)
+            {
+                chosen.Add(color);
             }
 
             settings = settings.WithSpeaker(name, color);

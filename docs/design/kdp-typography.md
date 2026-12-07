@@ -85,10 +85,10 @@ and grey can't be shown as themselves on a pale page).
 
 | What | Value |
 | --- | --- |
-| Speaker colour | dark shade, ≥ 4.5:1 on white and on every page tint of the book; not red; differs from the other speakers and from the R4 colours |
-| Not red *(desk)* | OKLCH hue outside 345°–45° when chroma > 0.08 |
-| Differs clearly *(desk)* | OKLab distance ≥ 0.10 |
-| Fallback palette | `#1F4FA0`, `#0E6B78`, `#6A3A96`, `#2F6B34`, `#8A4B12`, then *(desk)* `#5B3A8C`, `#1D5C5C`, `#7A4A2A`, `#3A4F8A`, `#4A6B1F` |
+| Speaker colour | one of the owner's seven (Slice 49), ≥ 4.5:1 on white and on every page tint of the book, a different one per speaker. The seven are the owner's pick and are exempt from the red and distance rules; a saved or generated colour keeps them |
+| Not red *(desk)* | OKLCH hue outside 345°–45° when chroma > 0.08 (saved and generated colours only) |
+| Differs clearly *(desk)* | OKLab distance ≥ 0.10 (saved and generated colours only; an owner colour is exempt against other owner colours and the R4 colours) |
+| Owner palette and fallback | Cinnamon `#9A3412`, Emerald `#047857`, Cyan `#0E7490`, Orchid `#9333EA`, Berry pink `#BE185D`, Magenta `#A21CAF`, Royal blue `#1D4ED8`; beyond seven speakers a generated colour with at least the palette's lowest chroma |
 | Main character | the speaker with the most lines unless the agent overrides it with a reason |
 
 ## Front and back pages (★ `Matter.dc.html`, `DinoLink.dc.html`)

@@ -1,6 +1,6 @@
 ---
 name: kdp-style-check
-description: Looks at the 480 px uncut copy of the pictures of one Dino book (crop/<key>.png, made by the kdp command with --style-sheet or --crop-sheet) and reads styles/speakers.md, and decides the per-book looks of the KDP story text: a colour for each speaking character (a dark shade that is not red and differs from the other speakers, fitting the character), the main character, and the round title picture (which story picture, where the circle's centre lies and how wide it is), each with a one-line reason. Runs for every book. Read-only. Use from the kdp-style skill.
+description: Looks at the 480 px uncut copy of the pictures of one Dino book (crop/<key>.png, made by the kdp command with --style-sheet or --crop-sheet) and reads styles/speakers.md, and decides the per-book looks of the KDP story text: a colour for each speaking character (one of the owner's seven speaker colours, a different one per speaker, fitting the character), the main character, and the round title picture (which story picture, where the circle's centre lies and how wide it is), each with a one-line reason. Runs for every book. Read-only. Use from the kdp-style skill.
 tools: Read, Glob
 model: sonnet
 ---
@@ -33,18 +33,20 @@ decision lines for it. Never guess a colour for a character you did not look at,
 
 ## How to decide
 
-**Speaker colours.** Look at the character on a page they speak on, then give the colour that matches them: a seagull a deep sea blue, a fox a dark burnt orange (not
-red), a frog a deep green, a mouse a grey-brown. Rules the tool will check, so choose within them:
+**Speaker colours.** Look at the character on a page they speak on, then give the colour from the owner's list (Slice 49) that fits them best. **Only these seven
+are allowed; the tool refuses any other colour** (a navy, a dark teal or any dark neutral is refused, and never a colour you made up):
 
-- a dark shade: 4.5:1 contrast on white and on every page tint in the sheet (a mid or light colour is refused);
-- not red or close to it (hues from pink-red to orange-red are refused);
-- clearly different from the other speakers' colours and from the triplet colours the sheet lists (OKLab distance at least 0.10, which
-  is strict: a deep teal such as #0E6B78 is refused beside the triplet blue #1F5FA8, a plum such as #6A3A96 beside the triplet purple
-  #7A3E9D; move hue or lightness well away from all three triplet colours);
-- written as `#RRGGBB`.
+- Cinnamon `#9A3412` (a fox, a bear, anything warm brown-orange)
+- Emerald `#047857` (a frog, a turtle, anything green)
+- Cyan `#0E7490` (a seagull, a fish, anything sea or sky blue-green)
+- Orchid `#9333EA` (a magical or royal character, a purple one)
+- Berry pink `#BE185D` (a flower, a pig, a sweet or playful character)
+- Magenta `#A21CAF` (a bold, bright or comic character)
+- Royal blue `#1D4ED8` (a knight, a boy in blue, a calm clear blue)
 
-When no colour fits a character, take a dark neutral hue that no other speaker has. The colours also appear on the Dino page (the names of the characters), so
-they should be easy to tell apart side by side.
+Give every speaker of the book a different colour from the list; the colours also appear on the Dino page (the names of the characters), so they must be easy to
+tell apart side by side. If the book has more than seven speakers, give the seven to the most talkative and write no line for the rest: the tool
+generates theirs. Never write `fallback` or any word as a colour. Write each colour as `#RRGGBB`, exactly one of the seven above and nothing else.
 
 **Main character.** The story's hero, not necessarily the most talkative: the one the story is about, from the pictures and the title. The sheet names the
 fallback (most lines); keep it unless the pictures say otherwise, and say why you changed it.
@@ -71,6 +73,6 @@ Verdict first: `done` (everything seen and decided), `unsure on <names>` or `NOT
 `main = <name> — <one-line reason>`
 `title = <page> <cx>,<cy>,<d> — <one-line reason>`
 
-for example `Seagull = #0E6B78 — a sea-blue teal for the seagull; far from the other speakers and dark on every tint`, `main = Kathryn — the hero, in every picture and the title` and
+for example `Seagull = #0E7490 — Cyan, a sea blue for the seagull; different from the other speakers`, `main = Kathryn — the hero, in every picture and the title` and
 `title = 4 0.52,0.38,0.8 — Kathryn faces the reader on a calm lawn; head and body inside, no one else cut`.
 A speaker you saw but cannot settle is `unsure` in the reason, with your best colour. Keep each line short.

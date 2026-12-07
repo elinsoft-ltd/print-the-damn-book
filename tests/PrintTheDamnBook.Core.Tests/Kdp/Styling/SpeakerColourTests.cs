@@ -79,7 +79,7 @@ public class SpeakerColourTests
 
         var result = SpeakerPalette.Resolve(speakers, new Dictionary<string, string>(), Tints);
 
-        Assert.Equal(["#1F4FA0", "#0E6B78", "#6A3A96", "#2F6B34", "#8A4B12"], speakers.Select(s => result.Colors[s.Name]).ToList());
+        Assert.Equal(SpeakerPalette.Owner.Take(5).ToList(), speakers.Select(s => result.Colors[s.Name]).ToList());
         Assert.Equal(5, result.FallbackNames.Count);
         Assert.Empty(result.Rejected);
     }
@@ -101,7 +101,7 @@ public class SpeakerColourTests
         var result = SpeakerPalette.Resolve(speakers, new Dictionary<string, string> { ["Kathryn"] = "#2F6B34" }, Tints);
 
         Assert.Equal("#2F6B34", result.Colors["Kathryn"]);
-        Assert.Equal("#1F4FA0", result.Colors["Seagull"]);
+        Assert.Equal(SpeakerPalette.Owner[0], result.Colors["Seagull"]);
         Assert.Equal(["Seagull"], result.FallbackNames);
     }
 
@@ -111,7 +111,7 @@ public class SpeakerColourTests
         var result = SpeakerPalette.Resolve([Speaker("Seagull", 9)], new Dictionary<string, string> { ["Seagull"] = "#9CB4E0" }, Tints);
 
         Assert.Contains("too light", result.Rejected["Seagull"], StringComparison.Ordinal);
-        Assert.Equal("#1F4FA0", result.Colors["Seagull"]);
+        Assert.Equal(SpeakerPalette.Owner[0], result.Colors["Seagull"]);
         Assert.Contains("Seagull", result.FallbackNames);
     }
 
@@ -139,16 +139,96 @@ public class SpeakerColourTests
     }
 
     [Fact]
-    public void The_speaker_colours_of_the_catalog_fallback_are_clearly_different_from_each_other()
+    public void Owner_colours_are_exempt_from_the_red_and_distance_rules_but_not_from_contrast_or_being_unique_in_a_book()
     {
-        var firstFive = SpeakerPalette.Fallback.Take(5).Select(StyleColors.Parse).ToList();
+        Assert.Null(SpeakerColourRules.Check("#9A3412", Tints, ["#047857"]));
+        Assert.Null(SpeakerColourRules.Check("#0E7490", Tints, ["#047857"]));
+        Assert.Null(SpeakerColourRules.Check("#1D4ED8", Tints, []));
+        Assert.Contains("already another speaker", SpeakerColourRules.Check("#047857", Tints, ["#047857"]), StringComparison.Ordinal);
+        Assert.Contains("too light", SpeakerColourRules.Check("#9333EA", [new Rgb(0x70, 0x40, 0xC0)], []), StringComparison.Ordinal);
+    }
 
-        for (var a = 0; a < firstFive.Count; a++)
+    [Fact]
+    public void Seven_speakers_each_get_a_different_owner_colour()
+    {
+        var speakers = Enumerable.Range(1, 7).Select(i => Speaker($"Animal {i}", 20 - i)).ToList();
+
+        var result = SpeakerPalette.Resolve(speakers, new Dictionary<string, string>(), Tints);
+
+        Assert.Equal(SpeakerPalette.Owner.OrderBy(c => c), result.Colors.Values.OrderBy(c => c));
+    }
+
+    [Fact]
+    public void The_owner_palette_is_pairwise_apart_except_the_documented_emerald_and_cyan_pair()
+    {
+        var close = new List<string>();
+        for (var i = 0; i < SpeakerPalette.Owner.Count; i++)
         {
-            for (var b = a + 1; b < firstFive.Count; b++)
+            for (var j = i + 1; j < SpeakerPalette.Owner.Count; j++)
             {
-                Assert.True(SpeakerColourRules.Distance(firstFive[a], firstFive[b]) >= SpeakerColourRules.MinDistance, $"{a} and {b}");
+                var distance = SpeakerColourRules.Distance(StyleColors.Parse(SpeakerPalette.Owner[i]), StyleColors.Parse(SpeakerPalette.Owner[j]));
+                Assert.True(distance >= 0.09, $"{SpeakerPalette.Owner[i]} and {SpeakerPalette.Owner[j]} are only {distance:0.000} apart");
+                if (distance < SpeakerColourRules.MinDistance)
+                {
+                    close.Add($"{SpeakerPalette.OwnerNames[i]}/{SpeakerPalette.OwnerNames[j]}");
+                }
             }
         }
+
+        Assert.Equal(["Emerald/Cyan"], close);
+    }
+
+    [Fact]
+    public void An_owner_colour_keeps_its_distance_from_a_saved_non_owner_colour_in_the_same_book()
+    {
+        Assert.Contains("too close", SpeakerColourRules.Check("#047857", Tints, ["#2F6B34"]), StringComparison.Ordinal);
+
+        var result = SpeakerPalette.Resolve([Speaker("Seagull", 9), Speaker("Kathryn", 8)], new Dictionary<string, string> { ["Seagull"] = "#2F6B34" }, Tints);
+
+        Assert.Equal("#2F6B34", result.Colors["Seagull"]);
+        Assert.NotEqual("#047857", result.Colors["Kathryn"]);
+        Assert.True(SpeakerColourRules.Distance(StyleColors.Parse(result.Colors["Seagull"]), StyleColors.Parse(result.Colors["Kathryn"])) >= SpeakerColourRules.MinDistance);
+    }
+
+    [Fact]
+    public void The_fallback_is_the_owner_palette_of_seven_and_each_colour_passes_contrast_on_white()
+    {
+        Assert.Equal(SpeakerPalette.Owner, SpeakerPalette.Fallback);
+        Assert.Equal(7, SpeakerPalette.Owner.Count);
+        Assert.Equal(SpeakerPalette.Owner.Count, SpeakerPalette.OwnerNames.Count);
+        foreach (var hex in SpeakerPalette.Owner)
+        {
+            Assert.Null(SpeakerColourRules.Check(hex, [], [], againstTriplets: false));
+        }
+    }
+
+    [Fact]
+    public void Owner_colours_are_recognised_in_any_case_and_others_are_not()
+    {
+        Assert.True(SpeakerColourRules.IsOwnerColour("#9a3412"));
+        Assert.True(SpeakerColourRules.IsOwnerColour("#1D4ED8"));
+        Assert.False(SpeakerColourRules.IsOwnerColour("#17306E"));
+        Assert.False(SpeakerColourRules.IsOwnerColour("blue"));
+    }
+
+    [Fact]
+    public void An_eighth_speaker_gets_a_generated_colour_that_is_not_near_black()
+    {
+        var speakers = Enumerable.Range(1, 8).Select(i => Speaker($"Animal {i}", 20 - i)).ToList();
+
+        var result = SpeakerPalette.Resolve(speakers, new Dictionary<string, string>(), Tints);
+
+        var eighth = StyleColors.Parse(result.Colors["Animal 8"]);
+        Assert.DoesNotContain(result.Colors["Animal 8"], SpeakerPalette.Owner);
+        Assert.True(SpeakerPalette.Chroma(eighth) >= SpeakerPalette.Owner.Min(c => SpeakerPalette.Chroma(StyleColors.Parse(c))));
+    }
+
+    [Fact]
+    public void A_saved_colour_outside_the_owner_palette_that_passes_the_old_rules_is_still_used()
+    {
+        var result = SpeakerPalette.Resolve([Speaker("Seagull", 9)], new Dictionary<string, string> { ["Seagull"] = "#2F6B34" }, Tints);
+
+        Assert.Equal("#2F6B34", result.Colors["Seagull"]);
+        Assert.Empty(result.FallbackNames);
     }
 }
