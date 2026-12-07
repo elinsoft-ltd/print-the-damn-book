@@ -167,7 +167,7 @@ internal static class KdpTextFit
 
     /// <summary>
     /// Whether the words fit on one line of a box <paramref name="widthInches"/> wide and <paramref name="heightInches"/> tall at <paramref name="pt"/>, set bold with
-    /// <paramref name="letterSpacingEm"/> between the letters (the front author line, Slice 47), in the weight it is drawn with (<paramref name="bold"/>); the box must also hold one line's height.
+    /// <paramref name="letterSpacingEm"/> between the letters (the front author line, Slice 48), in the weight it is drawn with (<paramref name="bold"/>); the box must also hold one line's height.
     /// </summary>
     internal static bool FitsOneLine(string text, string family, double pt, double widthInches, double heightInches, double letterSpacingEm, bool rightToLeft, bool bold)
     {
@@ -190,7 +190,7 @@ internal static class KdpTextFit
         return Fits(oneLine, [words => Words(words, text, family, pt, rightToLeft, null, bold, letterSpacingEm)]);
     }
 
-    /// <summary>The words as the page sets them: centred, the story font and ink, the page line height; optionally bold and letter-spaced (<paramref name="letterSpacingEm"/> in em, Slice 47).</summary>
+    /// <summary>The words as the page sets them: centred, the story font and ink, the page line height; optionally bold and letter-spaced (<paramref name="letterSpacingEm"/> in em, Slice 48).</summary>
     public static void Words(IContainer body, string text, string family, double pt, bool rightToLeft, string? color = null, bool bold = false, double letterSpacingEm = 0)
     {
         (rightToLeft ? body.ContentFromRightToLeft() : body).Text(t =>

@@ -41,7 +41,7 @@ public sealed record KdpCoverText(
 }
 
 /// <summary>
-/// The box the crop agent chose for the front cover's author line (Slice 47), fractions of the front panel like <see cref="KdpCoverText"/>; the colours are fixed
+/// The box the crop agent chose for the front cover's author line (Slice 48), fractions of the front panel like <see cref="KdpCoverText"/>; the colours are fixed
 /// (gold, <see cref="KdpCoverWording.GoldColor"/>). <see cref="ForOffsetPx"/> is the front crop offset it was decided for; null counts as made for the saved offset.
 /// </summary>
 public sealed record KdpAuthorText(
@@ -239,11 +239,11 @@ public static class KdpTextBoxMaths
         return inside && big && clear ? box : null;
     }
 
-    /// <summary>The author line's bottom-band box is this tall; its bottom edge is <see cref="SafeMarginInches"/> above the trim's bottom edge, so the baseline is about 0.55 in up (Slice 47).</summary>
+    /// <summary>The author line's bottom-band box is this tall; its bottom edge is <see cref="SafeMarginInches"/> above the trim's bottom edge, so the baseline is about 0.55 in up (Slice 48).</summary>
     public const double AuthorBandHeightInches = 0.45;
 
     /// <summary>
-    /// The author line's fallback box (Slice 47): the bottom band of the front trim, the full width inside the safe margin; centred text sits about 0.55 in above the trim's bottom edge.
+    /// The author line's fallback box (Slice 48): the bottom band of the front trim, the full width inside the safe margin; centred text sits about 0.55 in above the trim's bottom edge.
     /// </summary>
     public static RectD AuthorFallbackBox(RectD frontTrim)
     {
@@ -251,7 +251,7 @@ public static class KdpTextBoxMaths
     }
 
     /// <summary>
-    /// The author line's fallback box kept clear of the title (Slice 47): the bottom band if it does not meet <paramref name="titleBox"/>, else a band of the same size at the top safe margin if that is clear,
+    /// The author line's fallback box kept clear of the title (Slice 48): the bottom band if it does not meet <paramref name="titleBox"/>, else a band of the same size at the top safe margin if that is clear,
     /// else the bottom band with <c>Clear</c> false (the caller warns).
     /// </summary>
     public static (RectD Box, bool Clear) AuthorFallbackBoxClearOf(RectD frontTrim, RectD titleBox)
@@ -267,7 +267,7 @@ public static class KdpTextBoxMaths
     }
 
     /// <summary>
-    /// The author line's box in inches (Slice 47): the fractions of <paramref name="window"/> (the whole front picture; the trim when null) cut to the safe margin. Null when the
+    /// The author line's box in inches (Slice 48): the fractions of <paramref name="window"/> (the whole front picture; the trim when null) cut to the safe margin. Null when the
     /// fractions are not valid, what is left is too small (<see cref="Resolve"/>), or it overlaps <paramref name="titleBox"/>; the caller warns and uses <see cref="AuthorFallbackBox"/>.
     /// </summary>
     public static RectD? ResolveAuthor(KdpTextBox fractions, RectD trim, RectD? titleBox, RectD? window = null)

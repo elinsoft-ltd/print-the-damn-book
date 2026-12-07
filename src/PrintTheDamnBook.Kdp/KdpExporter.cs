@@ -17,7 +17,7 @@ namespace PrintTheDamnBook.Kdp;
 /// <param name="CropSheet">True for <c>--crop-sheet</c> (Slice 36): also write the crop sheet and the larger uncut copies for the crop agent.</param>
 /// <param name="CoverText">The crop agent's text box and colours per cover key (<c>--text front=...</c>), saved to <c>kdp.json</c>; a null value clears the choice (<c>--text front=clear</c>); null when none were given (Slice 37).</param>
 /// <param name="DinoText">The colours (and, since Slice 41, the box) of the Dino line beside the QR code (<c>--dino-text back=...</c>); a change with null colours clears them; null when not given (Slice 37).</param>
-/// <param name="AuthorText">The crop agent's box for the front cover's author line (<c>--author-text front=...</c>, Slice 47), saved to <c>kdp.json</c>; a change with a null box clears it; null when not given.</param>
+/// <param name="AuthorText">The crop agent's box for the front cover's author line (<c>--author-text front=...</c>, Slice 48), saved to <c>kdp.json</c>; a change with a null box clears it; null when not given.</param>
 /// <param name="OtherBooksFolder">The folder of <c>.dino</c> files whose other books are shown on the last page (<c>--other-books</c>, Slice 41); null leaves the last page as it was.</param>
 /// <param name="BooksOutRoot">The folder that holds each book's output folder, where their <c>kdp.json</c> files are (<c>--books-out</c>); null means the parent of the output folder.</param>
 /// <param name="Styles">The per-book style choices of this run (<c>--speaker</c>, <c>--main-character</c>, <c>--title-picture</c>), saved to <c>kdp.json</c> <c>styles</c>; null when none were given (Slice 46).</param>
@@ -37,7 +37,7 @@ public sealed record KdpExportRequest(
     bool StyleSheet = false,
     KdpAuthorTextChange? AuthorText = null);
 
-/// <summary>An <c>--author-text front=...</c> request (Slice 47): the box of the front cover's author line to save, or null to clear it.</summary>
+/// <summary>An <c>--author-text front=...</c> request (Slice 48): the box of the front cover's author line to save, or null to clear it.</summary>
 public sealed record KdpAuthorTextChange(KdpTextBox? Box);
 
 /// <summary>A <c>--dino-text</c> request: the colours to save, or null to clear the whole choice; with <paramref name="Box"/> also the box the Dino block (QR code and line) sits in (Slice 41).</summary>

@@ -191,7 +191,7 @@ public sealed class KdpBookSettings
         return WithCover(coverKey, cover => cover with { Text = null });
     }
 
-    /// <summary>The box chosen for the front cover's author line (Slice 47); null when none was chosen (the bottom band is used).</summary>
+    /// <summary>The box chosen for the front cover's author line (Slice 48); null when none was chosen (the bottom band is used).</summary>
     public KdpAuthorText? FrontAuthor => _covers.TryGetValue(KdpPictureKeys.Front, out var cover) ? cover.Author : null;
 
     /// <summary>True when the saved author box was decided for a different front crop offset than the one in effect now.</summary>

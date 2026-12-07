@@ -251,7 +251,7 @@ public static class KdpCommandLine
         return true;
     }
 
-    /// <summary><c>front=l,t,w,h</c> or <c>front=clear</c> (Slice 47): the front cover's author line box (a null box when clearing). Only the front has an author line.</summary>
+    /// <summary><c>front=l,t,w,h</c> or <c>front=clear</c> (Slice 48): the front cover's author line box (a null box when clearing). Only the front has an author line.</summary>
     private static bool TryParseAuthor(string text, out KdpAuthorTextChange? change)
     {
         change = null;

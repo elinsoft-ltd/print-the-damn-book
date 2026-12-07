@@ -3,7 +3,7 @@ using PrintTheDamnBook.Core.Kdp;
 
 namespace PrintTheDamnBook.Kdp.Tests;
 
-/// <summary>Slice 47: the code points Core calls Cinzel-safe are ones both embedded Cinzel fonts really have a glyph for (read from each font's cmap), so the set cannot drift.</summary>
+/// <summary>Slice 48: the code points Core calls Cinzel-safe are ones both embedded Cinzel fonts really have a glyph for (read from each font's cmap), so the set cannot drift.</summary>
 public class KdpCinzelCoverageTests
 {
     private static readonly string[] CinzelResources = ["Fonts.CinzelDecorative-Bold.ttf", "Fonts.Cinzel-Bold.ttf"];

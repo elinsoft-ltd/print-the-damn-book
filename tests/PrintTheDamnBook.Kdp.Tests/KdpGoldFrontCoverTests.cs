@@ -6,7 +6,7 @@ using UglyToad.PdfPig.Graphics.Colors;
 
 namespace PrintTheDamnBook.Kdp.Tests;
 
-/// <summary>Slice 47: the gold title in Cinzel Decorative Bold and the author's name in letter-spaced Cinzel Bold on the front cover.</summary>
+/// <summary>Slice 48: the gold title in Cinzel Decorative Bold and the author's name in letter-spaced Cinzel Bold on the front cover.</summary>
 public class KdpGoldFrontCoverTests
 {
     private static readonly DinoCredits Credits = new("Ann Author", false, "Ashkan Sirous", 2026, 11);

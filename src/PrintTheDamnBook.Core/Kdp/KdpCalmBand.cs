@@ -54,7 +54,7 @@ public static class KdpCalmBand
     }
 
     /// <summary>
-    /// The index of the calmest band that overlaps none of <paramref name="avoid"/> (the front's author line boxes, Slice 47); with no brightness grid the first such band.
+    /// The index of the calmest band that overlaps none of <paramref name="avoid"/> (the front's author line boxes, Slice 48); with no brightness grid the first such band.
     /// When every band overlaps one, the calmest of all (the caller's note then tells the owner).
     /// </summary>
     public static int ChooseClear(IReadOnlyList<RectD> bands, LumaImage? luma, (double X, double Y) pictureOrigin, (double Width, double Height) pictureSize, IReadOnlyList<RectD> avoid)

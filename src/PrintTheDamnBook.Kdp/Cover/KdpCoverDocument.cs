@@ -14,7 +14,7 @@ namespace PrintTheDamnBook.Kdp.Cover;
 /// <param name="BackText">Likewise for the back credit lines.</param>
 /// <param name="Dino">The colours of the Dino line beside the QR code; null uses the backdrop rule.</param>
 /// <param name="Notes">Where a choice that could not be used is reported (the fallback is drawn instead); null when nobody listens.</param>
-/// <param name="AuthorLine">The author line of the front (Slice 47, from Core <see cref="KdpCoverWording.FrontAuthorLine"/>); null when the book has no author name.</param>
+/// <param name="AuthorLine">The author line of the front (Slice 48, from Core <see cref="KdpCoverWording.FrontAuthorLine"/>); null when the book has no author name.</param>
 /// <param name="AuthorBox">The crop agent's box for the author line; null uses the bottom band.</param>
 /// <param name="Facts">Where what was drawn is reported for the check report (the author line and where it came from); null when nobody listens.</param>
 internal sealed record KdpCoverDrawing(
@@ -36,7 +36,7 @@ internal sealed record KdpCoverDrawing(
 
 /// <summary>
 /// The only drawing code for the KDP cover: one page of the whole wrap, the pictures full bleed, no spine text, the barcode spot kept free of words and the QR code (KDP prints its own white barcode box there).
-/// Words sit straight on the pictures with a soft blurred shadow beneath and no box (Slice 36, 37): the title and the author line on the front (Slice 47: always gold, #F2C94C, the title in Cinzel Decorative Bold and the author in
+/// Words sit straight on the pictures with a soft blurred shadow beneath and no box (Slice 36, 37): the title and the author line on the front (Slice 48: always gold, #F2C94C, the title in Cinzel Decorative Bold and the author in
 /// letter-spaced Cinzel Bold), the credit lines on the back, each in the box and colours the crop agent chose (else the calmest band, white or ink; the author line the bottom band) and, at the bottom of the back on the side away from the barcode,
 /// the QR code with the Dino line beside it.
 /// </summary>
@@ -186,7 +186,7 @@ internal static class KdpCoverDocument
         FrontAuthor(layers, drawing, box, look.Shadow, rtl);
     }
 
-    /// <summary>The author line of the front in gold under the title's shadow colour, in its own box (Slice 47); left out, with a warning, when it fits nowhere.</summary>
+    /// <summary>The author line of the front in gold under the title's shadow colour, in its own box (Slice 48); left out, with a warning, when it fits nowhere.</summary>
     private static void FrontAuthor(LayersDescriptor layers, KdpCoverDrawing drawing, RectD titleBox, string? shadow, bool rtl)
     {
         if (drawing.AuthorLine is not { } line || PlaceAuthor(drawing, line, titleBox, rtl) is not { } placed)
@@ -204,7 +204,7 @@ internal static class KdpCoverDocument
         public bool Cinzel => Family == KdpCoverWording.AuthorFont;
     }
 
-    /// <summary>The author line's box and size: the crop agent's box when usable (valid, inside the safe margin, clear of the title, the line fits it on one line), else the bottom band (Slice 47); null, with a warning, when the line fits at no size.</summary>
+    /// <summary>The author line's box and size: the crop agent's box when usable (valid, inside the safe margin, clear of the title, the line fits it on one line), else the bottom band (Slice 48); null, with a warning, when the line fits at no size.</summary>
     private static AuthorPlacement? PlaceAuthor(KdpCoverDrawing drawing, string line, RectD titleBox, bool rtl)
     {
         var family = KdpCoverWording.AuthorFontFor(line);
@@ -303,7 +303,7 @@ internal static class KdpCoverDocument
     private static string UnusableBox(string key) =>
         $"cover: the text box saved for the {key} cover is too small (or loses more than half its height) once it is kept inside the safe margin and clear of the barcode and QR code; the fallback placement is used instead";
 
-    /// <summary>Slice 36's rule for the place (the calmest band of the front picture); since Slice 47 the title is gold with the dark brown shadow whatever the band.</summary>
+    /// <summary>Slice 36's rule for the place (the calmest band of the front picture); since Slice 48 the title is gold with the dark brown shadow whatever the band.</summary>
     private static (RectD Box, double Pt, Look Look) FallbackFront(KdpCoverDrawing drawing, bool rtl, string family)
     {
         var width = KdpTrim.TrimInches - 2 * PanelInsetInches;

@@ -5,7 +5,7 @@ using PrintTheDamnBook.Core.Text;
 
 namespace PrintTheDamnBook.Core.Tests.Kdp;
 
-/// <summary>Slice 47: the front cover's author line, its box maths and its place in <c>kdp.json</c>.</summary>
+/// <summary>Slice 48: the front cover's author line, its box maths and its place in <c>kdp.json</c>.</summary>
 public class KdpFrontAuthorTests
 {
     private static readonly RectD Trim = new(0.125, 0.125, 8.5, 8.5);

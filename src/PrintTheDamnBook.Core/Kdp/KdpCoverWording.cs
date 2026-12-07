@@ -3,22 +3,22 @@ using PrintTheDamnBook.Core.Text;
 
 namespace PrintTheDamnBook.Core.Kdp;
 
-/// <summary>The words the cover adds around the pictures (Slice 36); the Kdp project only draws them. The front carries the title and, since Slice 47, the author line, both in gold; the credits are on the back.</summary>
+/// <summary>The words the cover adds around the pictures (Slice 36); the Kdp project only draws them. The front carries the title and, since Slice 48, the author line, both in gold; the credits are on the back.</summary>
 public static class KdpCoverWording
 {
-    /// <summary>The front title's font for a Latin title (Slice 47; SIL OFL, linked from the App's <c>Fonts/</c>).</summary>
+    /// <summary>The front title's font for a Latin title (Slice 48; SIL OFL, linked from the App's <c>Fonts/</c>).</summary>
     public const string TitleFont = "Cinzel Decorative";
 
-    /// <summary>The front author line's font for Latin names (Slice 47).</summary>
+    /// <summary>The front author line's font for Latin names (Slice 48).</summary>
     public const string AuthorFont = "Cinzel";
 
-    /// <summary>The colour of the front title and the author line, always (Slice 47).</summary>
+    /// <summary>The colour of the front title and the author line, always (Slice 48).</summary>
     public const string GoldColor = "#F2C94C";
 
-    /// <summary>The shadow colour under the front words when the saved choice gives none (Slice 47).</summary>
+    /// <summary>The shadow colour under the front words when the saved choice gives none (Slice 48).</summary>
     public const string DefaultFrontShadow = "#2B1A05";
 
-    /// <summary>The author line's letter-spacing, in em (Slice 47).</summary>
+    /// <summary>The author line's letter-spacing, in em (Slice 48).</summary>
     public const double AuthorLetterSpacingEm = 0.1;
 
     /// <summary>The joiner between several author names on the front.</summary>
@@ -36,7 +36,7 @@ public static class KdpCoverWording
     ];
 
     /// <summary>
-    /// The author line of the front cover (Slice 47): the book's author names in upper case joined with " &amp; "; for a retold book the reteller's name;
+    /// The author line of the front cover (Slice 48): the book's author names in upper case joined with " &amp; "; for a retold book the reteller's name;
     /// names spelled as the language writes them (the same names as the back credit's story line). Null when the book has no author name
     /// (no credits, or a traditional tale nobody retold).
     /// </summary>
@@ -68,10 +68,10 @@ public static class KdpCoverWording
         return text is not null && text.All(c => CinzelRanges.Any(r => c >= r.First && c <= r.Last));
     }
 
-    /// <summary>The font of the front title: Cinzel Decorative for a Latin title, else the story font (Slice 47).</summary>
+    /// <summary>The font of the front title: Cinzel Decorative for a Latin title, else the story font (Slice 48).</summary>
     public static string TitleFontFor(string title) => IsCinzelSafe(title) ? TitleFont : StoryFont.For(title);
 
-    /// <summary>The font of the author line: Cinzel for Latin names, else the story font (Slice 47).</summary>
+    /// <summary>The font of the author line: Cinzel for Latin names, else the story font (Slice 48).</summary>
     public static string AuthorFontFor(string line) => IsCinzelSafe(line) ? AuthorFont : StoryFont.For(line);
 
     /// <summary>The page the back cover's and the last interior page's QR code opens.</summary>
