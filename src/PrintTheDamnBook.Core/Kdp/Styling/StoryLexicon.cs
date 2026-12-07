@@ -22,6 +22,12 @@ public sealed class StoryLexicon
     /// <summary>R5: the verbs that attribute a quote to a speaker ("said Kathryn", "Seagull called"), lower-cased.</summary>
     public IReadOnlySet<string> SpeechVerbs { get; init; } = new HashSet<string>();
 
+    /// <summary>R5: speech verbs whose speaker is only a name right before the verb ("Seagull cheered"); "cheered Seagull on" names the one cheered.</summary>
+    public IReadOnlySet<string> NameBeforeVerbs { get; init; } = new HashSet<string>();
+
+    /// <summary>R5 (Slice 50): the verbs added after the refrain rule was written; a clause holding one is still a refrain candidate ("Seagull thought and thought and thought").</summary>
+    public IReadOnlySet<string> ThoughtAndCheerVerbs { get; init; } = new HashSet<string>();
+
     /// <summary>R10: the attribution verbs that make a quote a song; a subset of <see cref="SpeechVerbs"/>.</summary>
     public IReadOnlySet<string> SongVerbs { get; init; } = new HashSet<string>();
 
@@ -50,7 +56,9 @@ public sealed class StoryLexicon
         Small = Set("little", "small", "tiny", "wee", "teeny", "littlest", "smallest"),
         Quiet = Set("softly", "gently", "quietly", "whisper", "whispers", "whispered", "whispering", "hush", "hushed"),
         Stretch = Set("long", "slow", "slowly", "sleepy", "sleepily", "drowsy"),
-        SpeechVerbs = Set("said", "asked", "shouted", "called", "cried", "sang", "sings", "whispered", "replied", "says", "asks", "shouts", "calls", "cries", "replies", "answered", "yelled", "squeaked"),
+        SpeechVerbs = Set("said", "asked", "shouted", "called", "cried", "sang", "sings", "whispered", "replied", "says", "asks", "shouts", "calls", "cries", "replies", "answered", "yelled", "squeaked", "thought", "thinks", "cheered", "cheers"),
+        NameBeforeVerbs = Set("cheered", "cheers", "thought", "thinks"),
+        ThoughtAndCheerVerbs = Set("thought", "thinks", "cheered", "cheers"),
         SongVerbs = Set("sang", "sings"),
         Down = Set("down", "fall", "falls", "fell", "falling", "drop", "drops", "dropped", "sink", "sinks", "sank", "tumble", "tumbled", "plop"),
         Up = Set("up", "high", "climb", "climbs", "climbed", "rise", "rises", "rose", "soar", "soared", "higher"),
