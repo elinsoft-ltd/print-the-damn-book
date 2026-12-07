@@ -40,6 +40,7 @@ public class KdpCinzelCoverageTests
     [Fact]
     public void The_author_fit_is_measured_in_the_weight_it_is_drawn_with()
     {
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
         KdpFonts.EnsureRegistered();
         const string line = "MMMMMMMMMMMM WWWWWWWWWW";
         double Narrowest(bool bold) => Enumerable.Range(1, 2000).Select(i => i / 100.0).First(w => KdpTextFit.FitsOneLine(line, "Andika", 20, w, 1, 0, false, bold));
