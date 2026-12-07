@@ -82,7 +82,7 @@ Desk (decided by this planning session, 2026-11-25; the owner can change any of 
    `--main-character "<name>"`, `--title-picture <page>=<cx>,<cy>,<d>`. The CLI refuses a speaker colour that fails the colour rules and
    says which. Older `kdp.json` files still read; an unreadable one or one from another book is never overwritten (Slice 28 rule).
 10. **Wording is English only** in this slice (title, credits labels, "This book belongs to", "Draw yourself here!", the Dino page lines,
-    the R2/R3/R6/R9 lists and the verbs), in per-language tables with one `en` entry. Other languages get their tables in Slice 33;
+    the R2/R3/R6/R9 lists and the verbs), in per-language tables with one `en` entry. Other languages get their tables in Slice 39;
     until then a non-English build skips the word-list rules quietly and uses English page wording with one warning.
 11. **Credit labels** follow the mock: "Story by", "Illustrations by" (today's wording says "Illustration: {0}"). The labels move into
     `BackCoverWording` as label-only entries per role, so names and roles still come from the credit wording, not from the page code.

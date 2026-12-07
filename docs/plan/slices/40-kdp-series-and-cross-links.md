@@ -1,5 +1,7 @@
 ### Slice 40 — Amazon KDP: series, "Also by" page, author page, and a short link to the Dino app
 
+*Merged into Slice 39 (2026-12-07, one request one slice).* Full text now in [39](39-kdp-robot-languages-and-updates.md); this file is kept as written.
+
 *Planned 2026-11-20 with the owner (interactive session, RefineScope).*
 
 **Touches:** `kdp/catalog.json` (new, from Slice 38), `kdp/author/` (new), `tools/kdp-robot/` (new, from Slice 38),

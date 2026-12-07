@@ -55,7 +55,7 @@ piece: `.dino` in, KDP interior PDF out, for Freddy and the Slipper in English, 
   padded with blank pages before The End to an even count, at least 24. The doc's count formula (4 + 2 × pictures + 2,
   rounded to even: 13 → 32, 15 → 36, 17 → 40) is kept as the upper bound; three front pages instead of four is a desk
   choice so the spreads face. Over 40 pages is allowed but the check report warns (it leaves KDP's flat-price band).
-  Right-to-left books mirror the spread (picture left, text right) through Core `TextDirection` (used from Slice 33 on).
+  Right-to-left books mirror the spread (picture left, text right) through Core `TextDirection` (used from Slice 39 on).
 - **Reuse, not re-derive:** reading direction from `TextDirection`, font from `StoryFont.For`, page numbers from
   `PageNumbering.Compute` on the KDP page list (not `PageList.Padded`, whose `Imposition.Pad` pads to a multiple of 4
   for saddle-stitch), text-size steps and the fit choice from `StoryTextLayout.Choose` / `PageStepsPt`. Line breaking

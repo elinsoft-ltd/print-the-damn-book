@@ -1,5 +1,7 @@
 ### Slice 45 — Amazon KDP: the Dino block sits right under the credits on the back cover, and no white barcode box
 
+*Built 2026-11-25 (code on main in d132516; closed 2026-12-07, no open work item). The owner's look at the pilot cover is still open, see Not yet verified.*
+
 *Planned 2026-11-25 (interactive session, owner present).*
 
 **Touches:** `src/PrintTheDamnBook.Core/Kdp/KdpCoverText.cs`, `src/PrintTheDamnBook.Kdp/Cover/KdpCoverDocument.cs`,

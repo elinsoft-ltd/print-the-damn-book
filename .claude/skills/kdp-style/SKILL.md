@@ -11,7 +11,7 @@ uncut copies of the pictures, the tool checks the colour rules and saves the cho
 palette, the speaker with most lines, the first picture centred) and says "fallback" in `check-report.md`.
 
 Output folder: the one `kdp-build` uses, `<repo root>/tmp/kdp-out/<book>-<lang>/`. The book is a local `.dino` (the owner's are in `D:\high-res-books\`, read in
-place; see `kdp-build`). English books only for now (Slice 46: other languages get their word lists in Slice 33). Nothing here uploads or signs in anywhere.
+place; see `kdp-build`). English books only for now (Slice 46: other languages get their word lists in Slice 39). Nothing here uploads or signs in anywhere.
 
 ## Loop
 
