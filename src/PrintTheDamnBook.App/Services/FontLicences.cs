@@ -10,7 +10,8 @@ public static class FontLicences
     private const string Separator = "\n\n----------------------------------------\n\n";
 
     // Andika-Bold, Andika-Italic and Vazirmatn-Bold (Slice 46, KDP styled text) are the same families, so their licences are the Andika and Vazirmatn texts below.
-    private static readonly string[] Files = ["Inter-LICENSE.txt", "Phosphor-LICENSE.txt", "Andika-LICENSE.txt", "Vazirmatn-LICENSE.txt"];
+    // Cinzel Decorative Bold and Cinzel (Slice 48, the KDP front cover's gold title and author line) carry their own OFL texts.
+    private static readonly string[] Files = ["Inter-LICENSE.txt", "Phosphor-LICENSE.txt", "Andika-LICENSE.txt", "Vazirmatn-LICENSE.txt", "Cinzel-LICENSE.txt", "CinzelDecorative-LICENSE.txt"];
 
     public static string ReadAll()
     {

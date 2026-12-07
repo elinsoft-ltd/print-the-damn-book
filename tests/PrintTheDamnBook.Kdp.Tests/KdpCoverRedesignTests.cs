@@ -71,7 +71,7 @@ public class KdpCoverRedesignTests
     }
 
     [Fact]
-    public void The_front_has_the_title_only_and_the_back_the_credit_lines_and_the_new_dino_line()
+    public void The_front_has_the_title_and_the_author_line_and_the_back_the_credit_lines_and_the_new_dino_line()
     {
         var result = KdpCover.Build(Input());
 
@@ -81,7 +81,9 @@ public class KdpCoverRedesignTests
         Assert.Contains("Author", text);
         Assert.Contains("Illustration:", text);
         Assert.Contains("Listen to this story in Dino", text);
-        Assert.Contains("Pick a character and speak their lines yourself!", text);
+        var page = pdf.GetPage(1);
+        var back = string.Join(' ', page.GetWords().Where(w => w.BoundingBox.Right <= page.Width / 2).Select(w => w.Text)); // the back panel only (left half of a left-to-right cover), so the front's author line cannot interleave
+        Assert.Contains("Pick a character and speak their lines yourself!", back);
         Assert.Equal(0, Count(text, "Written by"));
         Assert.Equal(0, Count(text, "Illustrated by"));
     }
@@ -105,7 +107,7 @@ public class KdpCoverRedesignTests
 
         using var pdf = PdfDocument.Open(result.Pdf);
         var images = pdf.GetPage(1).GetImages().ToList();
-        Assert.Equal(2 + 1 + 3, images.Count); // front, back, QR and one soft shadow each for title, credits and Dino line
+        Assert.Equal(2 + 1 + 4, images.Count); // front, back, QR and one soft shadow each for title, author line, credits and Dino line
         Assert.Single(images, IsQr);
     }
 
@@ -197,7 +199,7 @@ public class KdpCoverRedesignTests
         var page = pdf.GetPage(1);
         var frontTrim = KdpCoverSize.FrontTrim(24, ReadingDirection.LeftToRight);
         var backTrim = KdpCoverSize.BackTrim(24, ReadingDirection.LeftToRight);
-        AssertWordsIn(page, "Freddy", KdpTextBoxMaths.Resolve(front.Box, frontTrim, null)!.Value, "#FFEE00");
+        AssertWordsIn(page, "Freddy", KdpTextBoxMaths.Resolve(front.Box, frontTrim, null)!.Value, KdpCoverWording.GoldColor); // Slice 48: the saved front colour is ignored, the title is gold
         AssertWordsIn(page, "Author", KdpTextBoxMaths.Resolve(back.Box, backTrim, result.Barcode, KdpTextBoxMaths.QrStrip(backTrim))!.Value, "#00FF00");
         var dino = page.GetWords().First(w => w.Text == "Listen");
         Assert.All(dino.Letters, letter => Assert.True(InColour(letter, "#0000FF"), $"{letter.Value} is not blue"));
@@ -426,7 +428,7 @@ public class KdpCoverRedesignTests
 
         using var pdf = PdfDocument.Open(result.Pdf);
         var images = pdf.GetPage(1).GetImages().ToList();
-        Assert.Equal(2, images.Count); // the front picture and the front title's soft shadow; the plain back has neither QR code nor shadow
+        Assert.Equal(3, images.Count); // the front picture and the soft shadows of the front title and author line; the plain back has neither QR code nor shadow
         Assert.DoesNotContain(images, IsQr);
     }
 
@@ -574,7 +576,7 @@ public class KdpCoverRedesignTests
 
         Assert.DoesNotContain(result.Warnings, w => w.Contains("another crop", StringComparison.Ordinal));
         using var pdf = PdfDocument.Open(result.Pdf);
-        AssertWordsIn(pdf.GetPage(1), "Freddy", KdpTextBoxMaths.Resolve(box.Box, KdpCoverSize.FrontTrim(24, ReadingDirection.LeftToRight), null)!.Value, "#FFEE00");
+        AssertWordsIn(pdf.GetPage(1), "Freddy", KdpTextBoxMaths.Resolve(box.Box, KdpCoverSize.FrontTrim(24, ReadingDirection.LeftToRight), null)!.Value, KdpCoverWording.GoldColor);
     }
 
     [Fact]

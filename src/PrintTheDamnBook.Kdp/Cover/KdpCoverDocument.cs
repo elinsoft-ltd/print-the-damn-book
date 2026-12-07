@@ -14,6 +14,9 @@ namespace PrintTheDamnBook.Kdp.Cover;
 /// <param name="BackText">Likewise for the back credit lines.</param>
 /// <param name="Dino">The colours of the Dino line beside the QR code; null uses the backdrop rule.</param>
 /// <param name="Notes">Where a choice that could not be used is reported (the fallback is drawn instead); null when nobody listens.</param>
+/// <param name="AuthorLine">The author line of the front (Slice 48, from Core <see cref="KdpCoverWording.FrontAuthorLine"/>); null when the book has no author name.</param>
+/// <param name="AuthorBox">The crop agent's box for the author line; null uses the bottom band.</param>
+/// <param name="Facts">Where what was drawn is reported for the check report (the author line and where it came from); null when nobody listens.</param>
 internal sealed record KdpCoverDrawing(
     string Title,
     string Language,
@@ -26,17 +29,21 @@ internal sealed record KdpCoverDrawing(
     KdpCoverText? BackText = null,
     KdpTextColors? Dino = null,
     ICollection<string>? Notes = null,
-    KdpTextBox? DinoBox = null);
+    KdpTextBox? DinoBox = null,
+    string? AuthorLine = null,
+    KdpTextBox? AuthorBox = null,
+    ICollection<string>? Facts = null);
 
 /// <summary>
 /// The only drawing code for the KDP cover: one page of the whole wrap, the pictures full bleed, no spine text, the barcode spot kept free of words and the QR code (KDP prints its own white barcode box there).
-/// Words sit straight on the pictures with a soft blurred shadow beneath and no box (Slice 36, 37): the title alone on the front, the credit lines on the back,
-/// each in the box and colours the crop agent chose (else the calmest band, white or ink) and, at the bottom of the back on the side away from the barcode,
+/// Words sit straight on the pictures with a soft blurred shadow beneath and no box (Slice 36, 37): the title and the author line on the front (Slice 48: always gold, #F2C94C, the title in Cinzel Decorative Bold and the author in
+/// letter-spaced Cinzel Bold), the credit lines on the back, each in the box and colours the crop agent chose (else the calmest band, white or ink; the author line the bottom band) and, at the bottom of the back on the side away from the barcode,
 /// the QR code with the Dino line beside it.
 /// </summary>
 internal static class KdpCoverDocument
 {
     private static readonly double[] TitleStepsPt = [40, 36, 32, 28, 24, 20];
+    private static readonly double[] AuthorStepsPt = [22, 20, 18, 16, 14];
     private const double TitleBoxHeightInches = 1.6;
     private const double CreditPt = 14;
     private static readonly double[] BackCreditStepsPt = [14, 13, 12, 11, 10];
@@ -160,15 +167,117 @@ internal static class KdpCoverDocument
         }
     }
 
-    /// <summary>The title alone on the front (Slice 37), in the box and colours the crop agent chose; with none (or none usable) in the calmest band of the front picture.</summary>
+    /// <summary>
+    /// The title and the author line on the front (Slice 37, 47). Both are gold (<see cref="KdpCoverWording.GoldColor"/>) with the soft shadow beneath; the title goes in the box the crop agent chose,
+    /// with none (or none usable) in the calmest band of the front picture, in Cinzel Decorative Bold (the story font for a title Cinzel cannot set); the author line goes in its own box.
+    /// </summary>
     private static void FrontWords(LayersDescriptor layers, KdpCoverDrawing drawing)
     {
         var rtl = drawing.Direction == ReadingDirection.RightToLeft;
-        var (box, pt, look) = ChosenFront(drawing, rtl) ?? FallbackFront(drawing, rtl);
-        Lettered(layers, drawing, box, look, pt, (c, color) => c.AlignMiddle().Element(words => KdpTextFit.Words(words, drawing.Title, StoryFont.For(drawing.Title), pt, rtl, color)));
+        var family = KdpCoverWording.TitleFontFor(drawing.Title);
+        var bold = family == KdpCoverWording.TitleFont;
+        if (!bold)
+        {
+            Fact(drawing, $"Front title set in {family}, not Cinzel Decorative: the title has characters Cinzel lacks");
+        }
+
+        var (box, pt, look) = ChosenFront(drawing, rtl, family) ?? FallbackFront(drawing, rtl, family);
+        Lettered(layers, drawing, box, look, pt, (c, color) => c.AlignMiddle().Element(words => KdpTextFit.Words(words, drawing.Title, family, pt, rtl, color, bold)));
+        FrontAuthor(layers, drawing, box, look.Shadow, rtl);
     }
 
-    private static (RectD Box, double Pt, Look Look)? ChosenFront(KdpCoverDrawing drawing, bool rtl)
+    /// <summary>The author line of the front in gold under the title's shadow colour, in its own box (Slice 48); left out, with a warning, when it fits nowhere.</summary>
+    private static void FrontAuthor(LayersDescriptor layers, KdpCoverDrawing drawing, RectD titleBox, string? shadow, bool rtl)
+    {
+        if (drawing.AuthorLine is not { } line || PlaceAuthor(drawing, line, titleBox, rtl) is not { } placed)
+        {
+            return;
+        }
+
+        var look = new Look(KdpCoverWording.GoldColor, shadow);
+        Lettered(layers, drawing, placed.Box, look, placed.Pt, (c, color) => c.AlignMiddle().Element(words => KdpTextFit.Words(words, line, placed.Family, placed.Pt, rtl, color, placed.Cinzel, placed.SpacingEm)));
+    }
+
+    /// <summary>Where the author line goes and how it is set.</summary>
+    private sealed record AuthorPlacement(RectD Box, double Pt, string Family, double SpacingEm, bool FromChoice)
+    {
+        public bool Cinzel => Family == KdpCoverWording.AuthorFont;
+    }
+
+    /// <summary>The author line's box and size: the crop agent's box when usable (valid, inside the safe margin, clear of the title, the line fits it on one line), else the bottom band (Slice 48); null, with a warning, when the line fits at no size.</summary>
+    private static AuthorPlacement? PlaceAuthor(KdpCoverDrawing drawing, string line, RectD titleBox, bool rtl)
+    {
+        var family = KdpCoverWording.AuthorFontFor(line);
+        var spacing = family == KdpCoverWording.AuthorFont ? KdpCoverWording.AuthorLetterSpacingEm : 0;
+        if (family != KdpCoverWording.AuthorFont)
+        {
+            Fact(drawing, $"Front author line set in {family}, not Cinzel: the line has characters Cinzel lacks");
+        }
+
+        var placed = ChosenAuthor(drawing, line, family, spacing, titleBox, rtl);
+        if (placed is null)
+        {
+            var trim = KdpCoverSize.FrontTrim(drawing.PageCount, drawing.Direction);
+            var (box, clear) = KdpTextBoxMaths.AuthorFallbackBoxClearOf(trim, titleBox);
+            placed = ChooseAuthorPt(line, family, spacing, box, rtl) is { } pt ? new AuthorPlacement(box, pt, family, spacing, false) : null;
+            if (placed is not null && !clear)
+            {
+                Note(drawing, "cover: the title meets the author line in the bottom band of the front cover and no top band is clear either; decide the title and author boxes again (--text front=..., --author-text front=...)");
+            }
+        }
+
+        if (placed is null)
+        {
+            Note(drawing, $"cover: the author line does not fit its box on one line even at {AuthorStepsPt[^1]} pt, so the front cover has no author line");
+            return null;
+        }
+
+        var frontTrim = KdpCoverSize.FrontTrim(drawing.PageCount, drawing.Direction);
+        var band = placed.Box.Y < frontTrim.Y + frontTrim.Height / 2 ? "top band (fallback)" : "bottom band (fallback)";
+        Fact(drawing, $"Front author line: {line} ({placed.Pt} pt, {(placed.FromChoice ? "box saved by the crop agent" : band)})");
+        return placed;
+    }
+
+    private static AuthorPlacement? ChosenAuthor(KdpCoverDrawing drawing, string line, string family, double spacing, RectD titleBox, bool rtl)
+    {
+        if (drawing.AuthorBox is not { } choice)
+        {
+            return null;
+        }
+
+        var trim = KdpCoverSize.FrontTrim(drawing.PageCount, drawing.Direction);
+        if (KdpTextBoxMaths.ResolveAuthor(choice, trim, titleBox, KdpCoverSize.FrontPanel(drawing.PageCount, drawing.Direction)) is not { } box)
+        {
+            Note(drawing, "cover: the author box saved for the front cover is too small, outside the safe margin or meets the title; the bottom band is used instead");
+            return null;
+        }
+
+        if (ChooseAuthorPt(line, family, spacing, box, rtl) is not { } pt)
+        {
+            Note(drawing, $"cover: the author line does not fit the box saved for the front cover on one line (even at {AuthorStepsPt[^1]} pt); the bottom band is used instead");
+            return null;
+        }
+
+        return new AuthorPlacement(box, pt, family, spacing, true);
+    }
+
+    /// <summary>The largest of 22, 20, 18, 16 and 14 pt at which the line fits the box on one line; null when it fits at none.</summary>
+    private static double? ChooseAuthorPt(string line, string family, double spacing, RectD box, bool rtl)
+    {
+        var chosen = StoryTextLayout.Choose(AuthorStepsPt, pt => KdpTextFit.FitsOneLine(line, family, pt, box.Width, box.Height, spacing, rtl, family == KdpCoverWording.AuthorFont));
+        return chosen.Fits ? chosen.Pt : null;
+    }
+
+    /// <summary>Records a fact for the check report once (a cover drawn twice must not repeat it).</summary>
+    private static void Fact(KdpCoverDrawing drawing, string message)
+    {
+        if (drawing.Facts is { } facts && !facts.Contains(message))
+        {
+            facts.Add(message);
+        }
+    }
+
+    private static (RectD Box, double Pt, Look Look)? ChosenFront(KdpCoverDrawing drawing, bool rtl, string family)
     {
         if (drawing.FrontText is not { } choice)
         {
@@ -182,33 +291,33 @@ internal static class KdpCoverDocument
             return null;
         }
 
-        if (TryChooseTitlePt(drawing.Title, box, rtl) is not { } pt)
+        if (TryChooseTitlePt(drawing.Title, family, box, rtl) is not { } pt)
         {
             Note(drawing, $"cover: the title does not fit the text box saved for the front cover (even at {TitleStepsPt[^1]} pt); the calm-band placement is used instead");
             return null;
         }
 
-        return (box, pt, new Look(choice.Color, choice.Shadow));
+        return (box, pt, new Look(KdpCoverWording.GoldColor, choice.Shadow));
     }
 
     private static string UnusableBox(string key) =>
         $"cover: the text box saved for the {key} cover is too small (or loses more than half its height) once it is kept inside the safe margin and clear of the barcode and QR code; the fallback placement is used instead";
 
-    /// <summary>Slice 36's rule: the calmest band of the front picture, white letters with a dark shadow (ink with a white one on a pale band).</summary>
-    private static (RectD Box, double Pt, Look Look) FallbackFront(KdpCoverDrawing drawing, bool rtl)
+    /// <summary>Slice 36's rule for the place (the calmest band of the front picture); since Slice 48 the title is gold with the dark brown shadow whatever the band.</summary>
+    private static (RectD Box, double Pt, Look Look) FallbackFront(KdpCoverDrawing drawing, bool rtl, string family)
     {
         var width = KdpTrim.TrimInches - 2 * PanelInsetInches;
-        var pt = ChooseTitlePt(drawing.Title, new RectD(0, 0, width, TitleBoxHeightInches), rtl);
-        var titleHeight = TextHeight(drawing.Title, pt, width, TitleBoxHeightInches, rtl);
+        var pt = ChooseTitlePt(drawing.Title, family, new RectD(0, 0, width, TitleBoxHeightInches), rtl);
+        var titleHeight = TextHeight(drawing.Title, family, pt, width, TitleBoxHeightInches, rtl);
         var band = FrontBand(drawing, titleHeight);
         var box = new RectD(band.X, band.Y, band.Width, titleHeight);
-        return (box, pt, LookOver(drawing.Front, KdpCoverSize.FrontPanel(drawing.PageCount, drawing.Direction), box));
+        return (box, pt, new Look(KdpCoverWording.GoldColor, KdpCoverWording.DefaultFrontShadow));
     }
 
     /// <summary>The height the words really take (their wrapped lines), at most the box they were chosen to fit.</summary>
-    private static double TextHeight(string text, double pt, double width, double boxHeight, bool rtl)
+    private static double TextHeight(string text, string family, double pt, double width, double boxHeight, bool rtl)
     {
-        return KdpTextFit.TightHeightInches(text, StoryFont.For(text), pt, width, boxHeight, rtl);
+        return KdpTextFit.TightHeightInches(text, family, pt, width, boxHeight, rtl);
     }
 
     /// <summary>The band of the front trim, inside the safe margin, whose picture is calmest (<see cref="KdpCalmBand"/>); the title goes there.</summary>
@@ -217,20 +326,37 @@ internal static class KdpCoverDocument
         var panel = KdpCoverSize.FrontPanel(drawing.PageCount, drawing.Direction);
         var trim = KdpCoverSize.FrontTrim(drawing.PageCount, drawing.Direction);
         var bands = KdpCalmBand.Candidates(trim, KdpTrim.TrimInches - 2 * PanelInsetInches, wordsHeight);
-        var index = drawing.Front.Overview is { } luma ? KdpCalmBand.Choose(bands, luma, (panel.X, panel.Y), (panel.Width, panel.Height)) : 0;
+        var index = KdpCalmBand.ChooseClear(bands, drawing.Front.Overview, (panel.X, panel.Y), (panel.Width, panel.Height), AuthorBoxes(drawing, trim, panel));
         return bands[index];
     }
 
-    /// <summary>The title set the way the interior sets story text: the font Core picks and, for a right-to-left book, right-to-left content (<see cref="KdpTextFit.Words"/>).</summary>
-    private static void TitleText(IContainer words, string title, double pt, bool rtl)
+    /// <summary>The boxes the author line may take on the front (its saved box when usable, and the bottom band); empty when the book has no author line. The title stays clear of them.</summary>
+    private static IReadOnlyList<RectD> AuthorBoxes(KdpCoverDrawing drawing, RectD trim, RectD panel)
     {
-        KdpTextFit.Words(words, title, StoryFont.For(title), pt, rtl);
+        if (drawing.AuthorLine is null)
+        {
+            return [];
+        }
+
+        var boxes = new List<RectD> { KdpTextBoxMaths.AuthorFallbackBox(trim) };
+        if (drawing.AuthorBox is { } choice && KdpTextBoxMaths.ResolveAuthor(choice, trim, null, panel) is { } saved)
+        {
+            boxes.Add(saved);
+        }
+
+        return boxes;
+    }
+
+    /// <summary>The title set the way the interior sets story text, in the font Core picks (<see cref="KdpCoverWording.TitleFontFor"/>, bold for Cinzel Decorative) and, for a right-to-left book, right-to-left content (<see cref="KdpTextFit.Words"/>).</summary>
+    private static void TitleText(IContainer words, string title, string family, double pt, bool rtl)
+    {
+        KdpTextFit.Words(words, title, family, pt, rtl, null, family == KdpCoverWording.TitleFont);
     }
 
     /// <summary>The largest title size that fits its box (the way the interior picks its text size); a title that fits at none stops the cover with a plain message.</summary>
-    private static double ChooseTitlePt(string title, RectD box, bool rtl)
+    private static double ChooseTitlePt(string title, string family, RectD box, bool rtl)
     {
-        var chosen = StoryTextLayout.Choose(TitleStepsPt, pt => TitleFits(title, pt, box, rtl));
+        var chosen = StoryTextLayout.Choose(TitleStepsPt, pt => TitleFits(title, family, pt, box, rtl));
         if (!chosen.Fits)
         {
             throw new KdpException($"The title does not fit its cover box even at {chosen.Pt} pt; shorten it.");
@@ -240,20 +366,20 @@ internal static class KdpCoverDocument
     }
 
     /// <summary>The largest title size that fits the box, or null when it fits at none.</summary>
-    private static double? TryChooseTitlePt(string title, RectD box, bool rtl)
+    private static double? TryChooseTitlePt(string title, string family, RectD box, bool rtl)
     {
-        var chosen = StoryTextLayout.Choose(TitleStepsPt, pt => TitleFits(title, pt, box, rtl));
+        var chosen = StoryTextLayout.Choose(TitleStepsPt, pt => TitleFits(title, family, pt, box, rtl));
         return chosen.Fits ? chosen.Pt : null;
     }
 
     /// <summary>Sets the title in a one-page document of the box's size with <c>ShowEntire</c>, which throws when it overflows (see <see cref="KdpTextFit"/>).</summary>
-    private static bool TitleFits(string title, double pt, RectD box, bool rtl)
+    private static bool TitleFits(string title, string family, double pt, RectD box, bool rtl)
     {
         var document = Document.Create(container => container.Page(page =>
         {
             page.Size((float)box.Width, (float)box.Height, Unit.Inch);
             page.Margin(0);
-            page.Content().ShowEntire().AlignMiddle().Element(words => TitleText(words, title, pt, rtl));
+            page.Content().ShowEntire().AlignMiddle().Element(words => TitleText(words, title, family, pt, rtl));
         }));
 
         try

@@ -10,6 +10,8 @@
     <EmbeddedResource Include="..\PrintTheDamnBook.App\Fonts\Andika-Bold.ttf" LogicalName="Fonts.Andika-Bold.ttf" />
     <EmbeddedResource Include="..\PrintTheDamnBook.App\Fonts\Andika-Italic.ttf" LogicalName="Fonts.Andika-Italic.ttf" />
     <EmbeddedResource Include="..\PrintTheDamnBook.App\Fonts\Vazirmatn-Bold.ttf" LogicalName="Fonts.Vazirmatn-Bold.ttf" />
+    <EmbeddedResource Include="..\PrintTheDamnBook.App\Fonts\CinzelDecorative-Bold.ttf" LogicalName="Fonts.CinzelDecorative-Bold.ttf" />
+    <EmbeddedResource Include="..\PrintTheDamnBook.App\Fonts\Cinzel-Bold.ttf" LogicalName="Fonts.Cinzel-Bold.ttf" />
   </ItemGroup>
 
   <ItemGroup>

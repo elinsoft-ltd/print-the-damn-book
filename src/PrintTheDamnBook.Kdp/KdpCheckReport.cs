@@ -89,6 +89,11 @@ public static class KdpCheckReport
         text.AppendLine(CultureInfo.InvariantCulture, $"- Barcode spot, kept free of words and the QR code (KDP prints its own white box there): {box.Width} x {box.Height} in at x {box.X:0.000}, y {box.Y:0.000} in ({corner} of the back cover)");
         text.AppendLine(CultureInfo.InvariantCulture, $"- Back cover picture read from the book: {(cover.BackPictureRead ? "yes" : "no")}; credit lines read: {(cover.CreditsRead ? "yes" : "no")}");
         text.AppendLine(CultureInfo.InvariantCulture, $"- Cover fonts embedded: {cover.Fonts.Embedded} of {cover.Fonts.Fonts}");
+        foreach (var fact in cover.Facts ?? [])
+        {
+            text.AppendLine(CultureInfo.InvariantCulture, $"- {fact}");
+        }
+
         text.AppendLine();
     }
 

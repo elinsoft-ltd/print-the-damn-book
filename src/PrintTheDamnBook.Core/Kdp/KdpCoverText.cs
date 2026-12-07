@@ -41,6 +41,14 @@ public sealed record KdpCoverText(
 }
 
 /// <summary>
+/// The box the crop agent chose for the front cover's author line (Slice 48), fractions of the front panel like <see cref="KdpCoverText"/>; the colours are fixed
+/// (gold, <see cref="KdpCoverWording.GoldColor"/>). <see cref="ForOffsetPx"/> is the front crop offset it was decided for; null counts as made for the saved offset.
+/// </summary>
+public sealed record KdpAuthorText(
+    [property: JsonPropertyName("box"), JsonRequired] KdpTextBox Box,
+    [property: JsonPropertyName("forOffsetPx"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? ForOffsetPx = null);
+
+/// <summary>
 /// What the crop agent chose for the Dino block of the back cover (the QR code with the Dino line beside it, Slice 41): the colours and, optionally, the
 /// box the whole block sits in (fractions of the back panel, like <see cref="KdpCoverText"/>). A file from Slice 37 has colours only and keeps the bottom-corner
 /// placement. <see cref="ForOffsetPx"/> is the back crop offset the box was decided for; null counts as made for the saved offset.
@@ -229,6 +237,42 @@ public static class KdpTextBoxMaths
         var big = box.Width >= DinoBlockMinWidthInches && box.Height >= DinoBlockMinHeightInches;
         var clear = barcode is not { } code || !Overlaps(box, Inflate(code, BarcodeClearInches));
         return inside && big && clear ? box : null;
+    }
+
+    /// <summary>The author line's bottom-band box is this tall; its bottom edge is <see cref="SafeMarginInches"/> above the trim's bottom edge, so the baseline is about 0.55 in up (Slice 48).</summary>
+    public const double AuthorBandHeightInches = 0.45;
+
+    /// <summary>
+    /// The author line's fallback box (Slice 48): the bottom band of the front trim, the full width inside the safe margin; centred text sits about 0.55 in above the trim's bottom edge.
+    /// </summary>
+    public static RectD AuthorFallbackBox(RectD frontTrim)
+    {
+        return new RectD(frontTrim.X + SafeMarginInches, frontTrim.Y + frontTrim.Height - SafeMarginInches - AuthorBandHeightInches, frontTrim.Width - 2 * SafeMarginInches, AuthorBandHeightInches);
+    }
+
+    /// <summary>
+    /// The author line's fallback box kept clear of the title (Slice 48): the bottom band if it does not meet <paramref name="titleBox"/>, else a band of the same size at the top safe margin if that is clear,
+    /// else the bottom band with <c>Clear</c> false (the caller warns).
+    /// </summary>
+    public static (RectD Box, bool Clear) AuthorFallbackBoxClearOf(RectD frontTrim, RectD titleBox)
+    {
+        var bottom = AuthorFallbackBox(frontTrim);
+        if (!Overlaps(bottom, titleBox))
+        {
+            return (bottom, true);
+        }
+
+        var top = bottom with { Y = frontTrim.Y + SafeMarginInches };
+        return Overlaps(top, titleBox) ? (bottom, false) : (top, true);
+    }
+
+    /// <summary>
+    /// The author line's box in inches (Slice 48): the fractions of <paramref name="window"/> (the whole front picture; the trim when null) cut to the safe margin. Null when the
+    /// fractions are not valid, what is left is too small (<see cref="Resolve"/>), or it overlaps <paramref name="titleBox"/>; the caller warns and uses <see cref="AuthorFallbackBox"/>.
+    /// </summary>
+    public static RectD? ResolveAuthor(KdpTextBox fractions, RectD trim, RectD? titleBox, RectD? window = null)
+    {
+        return Resolve(fractions, trim, null, null, window) is { } box && (titleBox is not { } title || !Overlaps(box, title)) ? box : null;
     }
 
     /// <summary>True when the two boxes share any area.</summary>

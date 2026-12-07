@@ -21,6 +21,7 @@ public static class KdpCommandLine
     public const string StyleSheetOption = "--style-sheet";
     public const string TextOption = "--text";
     public const string DinoTextOption = "--dino-text";
+    public const string AuthorTextOption = "--author-text";
     public const string OtherBooksOption = "--other-books";
     public const string BooksOutOption = "--books-out";
     public const string SpeakerOption = "--speaker";
@@ -29,7 +30,7 @@ public static class KdpCommandLine
     public const string ClearValue = "clear";
     public const string DefaultLanguage = "en";
 
-    public const string Usage = "Usage: print-the-damn-book kdp <book.dino> [--language en] [--offset <page|front|back>=<pixels> ...] [--text <front|back>=<left>,<top>,<width>,<height>,<text #RRGGBB>,<shadow #RRGGBB> ...] [--dino-text back=[<left>,<top>,<width>,<height>,]<text #RRGGBB>,<shadow #RRGGBB>] [--other-books <folder of .dino files> [--books-out <folder holding each book's output folder>]] [--speaker \"<cast name>=<#RRGGBB>\" ...] [--main-character \"<cast name>[=<reason>]\"] [--title-picture <page>=<centre x>,<centre y>,<diameter>] [--previews] [--crop-sheet] [--style-sheet] --out <folder>   (--style-sheet writes styles/speakers.md (each speaker with its lines, pages and colour, the page tints) and the crop/<key>.png copies for the style agent; --speaker \"<name>=clear\", --main-character clear and --title-picture clear remove a style choice; --speaker sets the colour of a cast member's quotes (dark enough on white and on the page tints, not red, unlike the other speakers' colours and the triplet colours), --title-picture the round title picture: its centre as fractions 0 to 1 of the picture's width and height, its diameter as a fraction of the picture's shorter side; --offset <key>=0 clears a picture's saved offset; --text sets the box of the cover words as fractions 0 to 1 of the trim panel and their colours, --text <key>=clear and --dino-text back=clear remove the choice; --dino-text with a box places the QR code and Dino line there, without one it sets the colours only; --other-books puts up to 15 of the other books' covers on the last page, their saved choices read from <books-out>/*/kdp.json (default: the parent of --out); --previews also writes contact-sheet.png and small page PNGs; --crop-sheet writes crop/sheet.png and crop/<key>.png, every picture whole with its kept window outlined, for the crop agent)";
+    public const string Usage = "Usage: print-the-damn-book kdp <book.dino> [--language en] [--offset <page|front|back>=<pixels> ...] [--text <front|back>=<left>,<top>,<width>,<height>,<text #RRGGBB>,<shadow #RRGGBB> ...] [--dino-text back=[<left>,<top>,<width>,<height>,]<text #RRGGBB>,<shadow #RRGGBB>] [--author-text front=<left>,<top>,<width>,<height>] [--other-books <folder of .dino files> [--books-out <folder holding each book's output folder>]] [--speaker \"<cast name>=<#RRGGBB>\" ...] [--main-character \"<cast name>[=<reason>]\"] [--title-picture <page>=<centre x>,<centre y>,<diameter>] [--previews] [--crop-sheet] [--style-sheet] --out <folder>   (--style-sheet writes styles/speakers.md (each speaker with its lines, pages and colour, the page tints) and the crop/<key>.png copies for the style agent; --speaker \"<name>=clear\", --main-character clear and --title-picture clear remove a style choice; --speaker sets the colour of a cast member's quotes (dark enough on white and on the page tints, not red, unlike the other speakers' colours and the triplet colours), --title-picture the round title picture: its centre as fractions 0 to 1 of the picture's width and height, its diameter as a fraction of the picture's shorter side; --offset <key>=0 clears a picture's saved offset; --text sets the box of the cover words as fractions 0 to 1 of the trim panel and their colours, --text <key>=clear and --dino-text back=clear remove the choice; --author-text front=<box> sets the box of the front cover's author line (gold, fixed colours; front=clear removes it, the bottom band is then used); --dino-text with a box places the QR code and Dino line there, without one it sets the colours only; --other-books puts up to 15 of the other books' covers on the last page, their saved choices read from <books-out>/*/kdp.json (default: the parent of --out); --previews also writes contact-sheet.png and small page PNGs; --crop-sheet writes crop/sheet.png and crop/<key>.png, every picture whole with its kept window outlined, for the crop agent)";
 
     private const int TextParts = 6;
     private const int DinoColorParts = 2;
@@ -44,6 +45,7 @@ public static class KdpCommandLine
         var coverOffsets = new Dictionary<string, int>();
         var coverText = new Dictionary<string, KdpCoverText?>();
         KdpDinoTextChange? dinoText = null;
+        KdpAuthorTextChange? authorText = null;
         string? otherBooks = null;
         string? booksOut = null;
         var speakers = new Dictionary<string, string?>();
@@ -56,10 +58,15 @@ public static class KdpCommandLine
         {
             switch (args[i])
             {
-                case LanguageOption or OutOption or OffsetOption or TextOption or DinoTextOption or OtherBooksOption or BooksOutOption or SpeakerOption or MainCharacterOption or TitlePictureOption when i + 1 >= args.Count:
+                case LanguageOption or OutOption or OffsetOption or TextOption or DinoTextOption or AuthorTextOption or OtherBooksOption or BooksOutOption or SpeakerOption or MainCharacterOption or TitlePictureOption when i + 1 >= args.Count:
                     return Fail($"{args[i]} needs a value.");
-                case LanguageOption or OutOption or OffsetOption or TextOption or DinoTextOption or OtherBooksOption or BooksOutOption or SpeakerOption or MainCharacterOption or TitlePictureOption when args[i + 1].StartsWith("--", StringComparison.Ordinal):
+                case LanguageOption or OutOption or OffsetOption or TextOption or DinoTextOption or AuthorTextOption or OtherBooksOption or BooksOutOption or SpeakerOption or MainCharacterOption or TitlePictureOption when args[i + 1].StartsWith("--", StringComparison.Ordinal):
                     return Fail($"{args[i]} needs a value, not the option {args[i + 1]}.");
+                case AuthorTextOption when !TryParseAuthor(args[i + 1], out _):
+                    return Fail($"{AuthorTextOption} needs front=<left>,<top>,<width>,<height> (or front={ClearValue}); the box is fractions from 0 to 1 of the trim panel inside it, not {args[i + 1]}.");
+                case AuthorTextOption:
+                    TryParseAuthor(args[++i], out authorText);
+                    break;
                 case SpeakerOption when !TryParseSpeaker(args[i + 1], out _, out _, out var speakerError):
                     return Fail($"{SpeakerOption} needs \"<cast name>=#RRGGBB\" (or \"<cast name>={ClearValue}\"): {speakerError}");
                 case SpeakerOption:
@@ -142,7 +149,7 @@ public static class KdpCommandLine
 
         return output is null
             ? Fail($"{OutOption} is needed.")
-            : new KdpArguments(new KdpExportRequest(dino, language ?? DefaultLanguage, output, offsets.Count > 0 ? offsets : null, previews, coverOffsets.Count > 0 ? coverOffsets : null, cropSheet, coverText.Count > 0 ? coverText : null, dinoText, otherBooks, booksOut, StyleChanges(speakers, mainCharacter, titlePicture), styleSheet), null);
+            : new KdpArguments(new KdpExportRequest(dino, language ?? DefaultLanguage, output, offsets.Count > 0 ? offsets : null, previews, coverOffsets.Count > 0 ? coverOffsets : null, cropSheet, coverText.Count > 0 ? coverText : null, dinoText, otherBooks, booksOut, StyleChanges(speakers, mainCharacter, titlePicture), styleSheet, authorText), null);
     }
 
     private static KdpStyleChanges? StyleChanges(Dictionary<string, string?> speakers, KdpMainCharacterChange? mainCharacter, KdpTitlePictureChange? titlePicture)
@@ -241,6 +248,32 @@ public static class KdpCommandLine
         }
 
         choice = new KdpCoverText(box!, color, shadow);
+        return true;
+    }
+
+    /// <summary><c>front=l,t,w,h</c> or <c>front=clear</c> (Slice 48): the front cover's author line box (a null box when clearing). Only the front has an author line.</summary>
+    private static bool TryParseAuthor(string text, out KdpAuthorTextChange? change)
+    {
+        change = null;
+        var parts = text.Split('=');
+        if (parts.Length != 2 || parts[0] != KdpPictureKeys.Front)
+        {
+            return false;
+        }
+
+        if (parts[1] == ClearValue)
+        {
+            change = new KdpAuthorTextChange(null);
+            return true;
+        }
+
+        var fields = parts[1].Split(',');
+        if (fields.Length != BoxFields || !TryBox(fields, out var box))
+        {
+            return false;
+        }
+
+        change = new KdpAuthorTextChange(box);
         return true;
     }
 

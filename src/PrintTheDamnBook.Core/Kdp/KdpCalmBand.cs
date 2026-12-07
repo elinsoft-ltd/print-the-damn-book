@@ -53,6 +53,26 @@ public static class KdpCalmBand
         return best;
     }
 
+    /// <summary>
+    /// The index of the calmest band that overlaps none of <paramref name="avoid"/> (the front's author line boxes, Slice 48); with no brightness grid the first such band.
+    /// When every band overlaps one, the calmest of all (the caller's note then tells the owner).
+    /// </summary>
+    public static int ChooseClear(IReadOnlyList<RectD> bands, LumaImage? luma, (double X, double Y) pictureOrigin, (double Width, double Height) pictureSize, IReadOnlyList<RectD> avoid)
+    {
+        var free = Enumerable.Range(0, bands.Count).Where(i => !avoid.Any(a => KdpTextBoxMaths.Overlaps(bands[i], a))).ToList();
+        if (free.Count == 0)
+        {
+            return luma is null ? 0 : Choose(bands, luma, pictureOrigin, pictureSize);
+        }
+
+        if (luma is null)
+        {
+            return free[0];
+        }
+
+        return free[Choose(free.Select(i => bands[i]).ToList(), luma, pictureOrigin, pictureSize)];
+    }
+
     /// <summary>The standard deviation of the brightness inside the band (255 for a band that holds no pixel, so it is never chosen over a real one).</summary>
     public static double Spread(LumaImage luma, RectD band, (double X, double Y) pictureOrigin, (double Width, double Height) pictureSize)
     {

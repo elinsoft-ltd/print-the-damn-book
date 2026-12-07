@@ -21,13 +21,15 @@ public sealed record KdpCoverResult(
     KdpFontCheck Fonts,
     IReadOnlyList<string> Warnings,
     KdpPicture? FrontPrepared = null,
-    KdpPicture? BackPrepared = null);
+    KdpPicture? BackPrepared = null,
+    IReadOnlyList<string>? Facts = null);
 
 /// <summary>Makes the KDP cover PDF (Slice 29): sizes from Core <see cref="KdpCoverSize"/>, pictures through the same decoder as the interior, drawing in <see cref="KdpCoverDocument"/>.</summary>
 public static class KdpCover
 {
     public const string NoBackCoverWarning = "back cover: no Dino back cover read (picture and credits missing; Slice 34)";
     public const string NoCreditsWarning = "back cover: the book has a back cover picture but no readable credits; the credit lines are left out";
+    public const string NoAuthorWarning = "cover: the book has no author name (no credits, or a traditional tale nobody retold); the front cover has no author line";
     public const string FrontCutLineWarning = "cover: the front picture may be cut through a character at the trim edge; look at the cover before uploading";
 
     public const string BackCutLineWarning = "cover: the back picture may be cut through a character at the trim edge; look at the cover before uploading";
@@ -42,7 +44,7 @@ public static class KdpCover
             throw new KdpException($"{fonts.Fonts - fonts.Embedded} of {fonts.Fonts} fonts in the cover PDF are not embedded; KDP rejects that.");
         }
 
-        return new KdpCoverResult(pdf, input.PageCount, KdpCoverSize.CoverWidth(input.PageCount), KdpCoverSize.CoverHeight, KdpCoverSize.SpineWidth(input.PageCount), KdpCoverSize.Barcode(input.PageCount, input.Direction), back is not null, input.Credits is not null, input.Direction, fonts, warnings, front, back);
+        return new KdpCoverResult(pdf, input.PageCount, KdpCoverSize.CoverWidth(input.PageCount), KdpCoverSize.CoverHeight, KdpCoverSize.SpineWidth(input.PageCount), KdpCoverSize.Barcode(input.PageCount, input.Direction), back is not null, input.Credits is not null, input.Direction, fonts, warnings, front, back, [.. drawing.Facts ?? []]);
     }
 
     /// <summary>The cover's drawing, its prepared pictures and the warnings found while preparing them; shared by the PDF (<see cref="Build"/>) and the small front tile of the last page's "More books" (Slice 41).</summary>
@@ -77,6 +79,13 @@ public static class KdpCover
         warnings.AddRange(new[] { KdpInterior.OffsetWarning("Front cover", front), back is null ? null : KdpInterior.OffsetWarning("Back cover", back) }.OfType<string>());
         settings = WithAppliedOffsets(settings, front, back);
         AddStaleTextWarnings(settings, back is not null, warnings);
+        var authorLine = KdpCoverWording.FrontAuthorLine(input.Credits, input.Language);
+        if (authorLine is null)
+        {
+            warnings.Add(NoAuthorWarning);
+        }
+
+        var facts = new List<string>();
         var drawing = new KdpCoverDrawing(
             input.Title,
             input.Language,
@@ -89,7 +98,10 @@ public static class KdpCover
             back is null ? null : settings.UsableCoverText(KdpPictureKeys.Back),
             settings.DinoColors,
             warnings,
-            back is null ? null : settings.UsableDinoText?.Box);
+            back is null ? null : settings.UsableDinoText?.Box,
+            authorLine,
+            settings.UsableFrontAuthor?.Box,
+            facts);
         return (drawing, front, back, warnings);
     }
 
@@ -109,6 +121,11 @@ public static class KdpCover
             {
                 warnings.Add($"cover: the text choice saved for the {key} cover was made for another crop of its picture, so the fallback placement is used; decide the {key} words again with --text.");
             }
+        }
+
+        if (settings.FrontAuthorStale)
+        {
+            warnings.Add("cover: the author box saved for the front cover was made for another crop of its picture, so the bottom band is used; decide it again with --author-text.");
         }
 
         if (hasBack && settings.DinoBoxStale)
