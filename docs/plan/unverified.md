@@ -2,6 +2,11 @@
 
 Every open "Not yet verified" check, one block per slice, newest first. Remove a line when it passes on a device or the user confirms it.
 
+### Slice 48: Amazon KDP: a gold storybook title and the author's name on the front cover ([slice](slices/48-kdp-gold-front-cover.md))
+
+- [owner] The look on a printed proof.
+- [session] The `kdp-crop-check` `front author` line has not yet run on a real book; it runs first on Happy Birthday Seagull in this session.
+
 ### Slice 43: Amazon KDP: the robot fills the whole draft ([slice](slices/43-kdp-robot-full-draft.md))
 
 - [owner] ISBN confirm clicks inside the dialog (needs the owner's go for a live robot run on X Marks English).

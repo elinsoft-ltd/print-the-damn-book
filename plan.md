@@ -53,7 +53,7 @@ Notes:
 
 ## Outstanding work
 
-- **Not yet tried on a device:** 34 checks across 16 slices, in [docs/plan/unverified.md](docs/plan/unverified.md).
+- **Not yet tried on a device:** 36 checks across 17 slices, in [docs/plan/unverified.md](docs/plan/unverified.md).
 - Owner question, Slice 46: should a follow-on quote with no speaker (`"Stop!" said Granny. "Come back!"`, 104 of the English quotes across 16 books, X Marks story page 2) take the previous speaker's colour? Today it stays in ink with a warning; not built ([slice 46](docs/plan/slices/46-kdp-styled-story-text.md), *Found during the build*).
 - The (c) line still says Ashkan Sirous in `docs/design/kdp-story-text/Matter.dc.html`, `docs/design/kdp-story-text/MatterToday.dc.html` and `docs/store/listing.md:18`; the code now says Elinsoft Ltd. ([slice 46](docs/plan/slices/46-kdp-styled-story-text.md)).
 - Text size answered: every story page of every book is 24 pt (Slice 42, built PR #100; [slice 42](docs/plan/slices/42-kdp-one-text-size-per-book.md)).
