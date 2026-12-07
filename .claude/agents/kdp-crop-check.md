@@ -1,6 +1,6 @@
 ---
 name: kdp-crop-check
-description: Looks at the 480 px uncut copy of every picture of one Dino book (crop/<key>.png, made by the kdp command with --crop-sheet; crop/sheet.png is an overview only) and decides for every picture (story pages, front, back) where its square KDP window should lie, from the top of the picture to the bottom, as a pixel offset with a one-line reason; for the front and back covers it also decides where every block of cover words goes (front title, back credits, back Dino block with the QR code: each a box in the largest calm area of the window, as fractions of it, never over a character or animal), the text colour and the shadow colour (hex), each with a reason. Runs for every book. Read-only. Use from the kdp-crop skill.
+description: Looks at the 480 px uncut copy of every picture of one Dino book (crop/<key>.png, made by the kdp command with --crop-sheet; crop/sheet.png is an overview only) and decides for every picture (story pages, front, back) where its square KDP window should lie, from the top of the picture to the bottom, as a pixel offset with a one-line reason; for the front and back covers it also decides where every block of cover words goes (front title and front author line, back credits, back Dino block with the QR code: each a box in the largest calm area of the window, as fractions of it, never over a character or animal), the text colour and the shadow colour (hex; the front's words are always gold, so only the shadow colour counts there and the author line has no colours), each with a reason. Runs for every book. Read-only. Use from the kdp-crop skill.
 tools: Read, Glob
 model: sonnet
 ---
@@ -60,7 +60,7 @@ For the two cover pictures you also decide where the words go and how they look.
 shadow under it, in the box and colours you give. Decide them **after** the offset, for the window at the offset you chose (the square that
 the window then keeps, `480 px` tall on the copy), from what you see inside it.
 
-- **Three blocks, each with its own box** (Slice 41; the same rule for every one): **front: the title** (the front carries no credit line);
+- **Four blocks, each with its own box** (Slice 41, 47; the same rule for every one): **front: the title** (big, decorative, at the top like a classic storybook cover); **front: the author line** (Slice 47: the author's name in spaced capitals, one line, about 5 to 7.5 in wide and 0.3 to 0.5 in tall: `width` 0.6 to 0.9, `height` 0.04 to 0.06; prefer the lower part of the window, the calm ground or scenery below the characters, as on a classic paperback; it must not overlap the title box);
   **back: the credit lines** (the "Story by ... / Illustration: ..." lines; the brief gives their number, `N`; size the box to exactly that many lines, about `N` x 0.35 in plus 0.06 in between lines, not a taller box: 3 lines are about 1.2 in, never 1.5 in, because empty space in the box would show as a gap before the Dino block; Slice 45); **back: the Dino
   block**, the QR code (0.8 in square, at the box's left edge, at the right edge for a right-to-left book) with the Dino line beside it (a short
   paragraph that needs about 3 in of width beside the code). Size the Dino box about 4 to 5.5 in wide and 0.9 to 1.3 in tall (fractions about
@@ -96,7 +96,8 @@ the window then keeps, `480 px` tall on the copy), from what you see inside it.
   credits may use it; with no Dino box (colours only) keep the bottom edge of every other box (`top + height`) at most 0.80, as before. The Dino
   box must lie wholly inside the safe margin and clear of the barcode and the credits box, or the tool puts the QR code and line back in the bottom
   corner and warns. The words may be moved sideways or up or down, but never over a reserved place.
-- **Text colour and shadow colour** are `#RRGGBB`. The text must read clearly on what is under the box (aim for strong contrast: white or a
+- **The front's words are always gold** (`#F2C94C`, Slice 47): the tool ignores a text colour you give for the front title and draws the author line in the same gold, so on the front choose only the **shadow colour** (a dark tint, `#2B1A05` unless the picture calls for a deeper blue or green) and place the boxes where gold reads: gold needs a **darker, calm area** (sky, foliage, night, a dark wall); never put the front title or author line on a pale area where gold would vanish. The author line has no colours at all, only a box.
+- **Text colour and shadow colour** (back credits and Dino block; on the front the shadow only) are `#RRGGBB`. The text must read clearly on what is under the box (aim for strong contrast: white or a
   very pale tint on a dark or mid area, a very dark tint on a pale one); the shadow is the opposite end of the brightness scale from the
   text and may take a hue from the picture (a deep blue or green on a night scene, a warm brown on a day one) instead of plain black or
   white. Choose the colours for the area under each box, and for the Dino block the area of its own box. A colour in the
@@ -118,11 +119,12 @@ in the reason, with your best offset. Keep each line short, no tables.
 
 After those lines, for each of `front` and `back` that you saw, the cover-words lines (exactly this shape, one per line, colours as `#RRGGBB`):
 
-`front text | box=<left>,<top>,<width>,<height> | text=#RRGGBB | shadow=#RRGGBB | <reason for the box and the colours>`
+`front text | box=<left>,<top>,<width>,<height> | text=#RRGGBB | shadow=#RRGGBB | <reason for the box and the colours>` (the `text=` colour is ignored by the tool: write `text=#F2C94C`)
+`front author | box=<left>,<top>,<width>,<height> | <reason for the box>` (no colours; `front author | no box | <reason>` when there is no calm area, the tool then uses a band at the bottom)
 `back text | box=<left>,<top>,<width>,<height> | text=#RRGGBB | shadow=#RRGGBB | <reason for the box and the colours>`
 `back dino | box=<left>,<top>,<width>,<height> | text=#RRGGBB | shadow=#RRGGBB | <reason for the box and the colours>`
 
 for example `front text | box=0.12,0.05,0.76,0.2 | text=#FFF6D8 | shadow=#1B2A4A | sky is calm and dark blue at the top; warm white reads on it, a deep blue shadow suits the night` or
 `back text | box=0.3,0.06,0.62,0.24 | text=#FFFFFF | shadow=#2A1A10 | wall at the upper right is calm; the drawing lines are at the left`.
-A cover with no usable space is `front text | no box | <reason>` (and likewise `back text`; and `back dino | text=... | shadow=... | no box, <reason>` when the Dino block has no free area: the colours still apply to the bottom corner). The `back dino` box and the `back text` box must not overlap. A cover you did not see has no cover-words lines
+The `front author` box and the `front text` box must not overlap. A cover with no usable space is `front text | no box | <reason>` (and likewise `back text`; and `back dino | text=... | shadow=... | no box, <reason>` when the Dino block has no free area: the colours still apply to the bottom corner). The `back dino` box and the `back text` box must not overlap. A cover you did not see has no cover-words lines
 (it is in `NOT SEEN`). The numbers must satisfy the limits above (fractions from 0 to 1, `left + width` and `top + height` at most 1).

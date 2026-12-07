@@ -16,9 +16,10 @@ public sealed record KdpPageSettings([property: JsonPropertyName("cropOffsetPx")
 public sealed record KdpCoverSettings(
     [property: JsonPropertyName("cropOffsetPx"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? CropOffsetPx = null,
     [property: JsonPropertyName("text"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] KdpCoverText? Text = null,
-    [property: JsonPropertyName("dino"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] KdpDinoText? Dino = null)
+    [property: JsonPropertyName("dino"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] KdpDinoText? Dino = null,
+    [property: JsonPropertyName("author"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] KdpAuthorText? Author = null)
 {
-    internal bool IsEmpty => CropOffsetPx is null && Text is null && Dino is null;
+    internal bool IsEmpty => CropOffsetPx is null && Text is null && Dino is null && Author is null;
 }
 
 /// <summary>
@@ -190,6 +191,33 @@ public sealed class KdpBookSettings
         return WithCover(coverKey, cover => cover with { Text = null });
     }
 
+    /// <summary>The box chosen for the front cover's author line (Slice 47); null when none was chosen (the bottom band is used).</summary>
+    public KdpAuthorText? FrontAuthor => _covers.TryGetValue(KdpPictureKeys.Front, out var cover) ? cover.Author : null;
+
+    /// <summary>True when the saved author box was decided for a different front crop offset than the one in effect now.</summary>
+    public bool FrontAuthorStale => FrontAuthor is { ForOffsetPx: { } forOffset } && forOffset != CoverOffsetFor(KdpPictureKeys.Front);
+
+    /// <summary>The saved author box when it still fits the front crop window; null when none is saved or it is <see cref="FrontAuthorStale"/>.</summary>
+    public KdpAuthorText? UsableFrontAuthor => FrontAuthorStale ? null : FrontAuthor;
+
+    /// <summary>A copy with the front author box set, tied to <paramref name="forOffsetPx"/>.</summary>
+    /// <exception cref="KdpSettingsException">The box is not valid.</exception>
+    public KdpBookSettings WithFrontAuthor(KdpTextBox box, int forOffsetPx)
+    {
+        if (!box.IsValid)
+        {
+            throw new KdpSettingsException("The author box of the front cover must lie inside the panel (fractions from 0 to 1, with a width and a height).");
+        }
+
+        return WithCover(KdpPictureKeys.Front, cover => cover with { Author = new KdpAuthorText(box, forOffsetPx) });
+    }
+
+    /// <summary>A copy with the front author box removed (the bottom band places the line again).</summary>
+    public KdpBookSettings WithoutFrontAuthor()
+    {
+        return WithCover(KdpPictureKeys.Front, cover => cover with { Author = null });
+    }
+
     /// <summary>The colours of the Dino line beside the back cover's QR code; null when none were chosen.</summary>
     public KdpTextColors? DinoColors => DinoText?.Colors;
 
@@ -325,7 +353,8 @@ public sealed class KdpBookSettings
     {
         var textOk = cover.Text is null || (cover.Text.Box is { IsValid: true } && KdpHexColor.TryNormalize(cover.Text.Color, out _) && KdpHexColor.TryNormalize(cover.Text.Shadow, out _));
         var dinoOk = cover.Dino is null || (key == KdpPictureKeys.Back && KdpHexColor.TryNormalize(cover.Dino.Color, out _) && KdpHexColor.TryNormalize(cover.Dino.Shadow, out _) && (cover.Dino.Box?.IsValid ?? true));
-        return textOk && dinoOk;
+        var authorOk = cover.Author is null || (key == KdpPictureKeys.Front && cover.Author.Box is { IsValid: true });
+        return textOk && dinoOk && authorOk;
     }
 
     private static KdpCoverSettings Normalized(KdpCoverSettings cover)

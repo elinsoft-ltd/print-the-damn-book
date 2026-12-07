@@ -10,6 +10,7 @@ internal static class KdpFonts
     [
         "Fonts.Andika-Regular.ttf", "Fonts.Andika-Bold.ttf", "Fonts.Andika-Italic.ttf",
         "Fonts.Vazirmatn-Regular.ttf", "Fonts.Vazirmatn-Bold.ttf",
+        "Fonts.CinzelDecorative-Bold.ttf", "Fonts.Cinzel-Bold.ttf",
     ];
     private static readonly Lock Gate = new();
     private static bool _registered;

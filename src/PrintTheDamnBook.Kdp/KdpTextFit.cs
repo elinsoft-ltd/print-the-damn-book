@@ -165,13 +165,51 @@ internal static class KdpTextFit
         }
     }
 
-    /// <summary>The words as the page sets them: centred, the story font and ink, the page line height.</summary>
-    public static void Words(IContainer body, string text, string family, double pt, bool rightToLeft, string? color = null)
+    /// <summary>
+    /// Whether the words fit on one line of a box <paramref name="widthInches"/> wide and <paramref name="heightInches"/> tall at <paramref name="pt"/>, set bold with
+    /// <paramref name="letterSpacingEm"/> between the letters (the front author line, Slice 47), in the weight it is drawn with (<paramref name="bold"/>); the box must also hold one line's height.
+    /// </summary>
+    internal static bool FitsOneLine(string text, string family, double pt, double widthInches, double heightInches, double letterSpacingEm, bool rightToLeft, bool bold)
+    {
+        double lineInches;
+        try
+        {
+            lineInches = LineHeightPt(family, pt) / KdpTrim.PointsPerInch;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+
+        if (lineInches > heightInches)
+        {
+            return false;
+        }
+
+        var oneLine = new RectD(0, 0, widthInches, lineInches + TightSlackInches);
+        return Fits(oneLine, [words => Words(words, text, family, pt, rightToLeft, null, bold, letterSpacingEm)]);
+    }
+
+    /// <summary>The words as the page sets them: centred, the story font and ink, the page line height; optionally bold and letter-spaced (<paramref name="letterSpacingEm"/> in em, Slice 47).</summary>
+    public static void Words(IContainer body, string text, string family, double pt, bool rightToLeft, string? color = null, bool bold = false, double letterSpacingEm = 0)
     {
         (rightToLeft ? body.ContentFromRightToLeft() : body).Text(t =>
         {
             t.AlignCenter();
-            t.DefaultTextStyle(s => s.FontFamily(family).FontSize((float)pt).LineHeight((float)StoryTextLayout.PageLineHeight).FontColor(color ?? KdpInteriorDocument.Ink));
+            t.DefaultTextStyle(s =>
+            {
+                s = s.FontFamily(family).FontSize((float)pt).LineHeight((float)StoryTextLayout.PageLineHeight).FontColor(color ?? KdpInteriorDocument.Ink);
+                s = bold ? s.Bold() : s;
+                return letterSpacingEm > 0 ? s.LetterSpacing((float)letterSpacingEm) : s;
+            });
+            if (letterSpacingEm > 0 && text.Length > 1)
+            {
+                // The spacing is added after every glyph, the last included; the last glyph is its own span without it so the line is as wide as its ink and centres on it.
+                t.Span(text[..^1]);
+                t.Span(text[^1..]).LetterSpacing(0);
+                return;
+            }
+
             t.Span(text);
         });
     }

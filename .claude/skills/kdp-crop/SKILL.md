@@ -8,7 +8,7 @@ description: Choose the crop window of every picture of a Dino book for the Amaz
 Look before cutting: the tool drops about a quarter of each 3:4 Dino picture to fit the square page, and where it cuts is a decision, not a default
 (Slice 36). The agent decides it from a small uncut copy of every picture, so no full-size picture is ever opened.
 
-Since Slice 37 the same agent also decides the cover words: for `front` (the title only) and `back` (the credit lines) a text box in the empty space
+Since Slice 37 the same agent also decides the cover words: for `front` (the title and, since Slice 47, the author line: both gold, only the title's shadow colour and the two boxes are decided) and `back` (the credit lines) a text box in the empty space
 of the kept window, the text colour and the shadow colour, and, since Slice 41, a box and colours for the back's Dino block (QR code with its line),
 all placed in the largest calm area, centred, over scenery rather than any character or animal. **This runs for every
 book, never only the one the owner is looking at**; the tool's own rule (a calm band, white words, dark shadow) is only the fallback for a cover
@@ -33,7 +33,7 @@ Output folder: the same one `kdp-build` uses, `<repo root>/tmp/kdp-out/<book>-<l
    the back) keeps its saved words choice (a `dino` with colours only, from Slice 37, still gets its Dino box decided), and a cover with an offset but no `text` still gets its words decided (a file from Slice 36 has none).
    **A stale choice counts as undecided:** a cover whose saved `text.forOffsetPx` differs from its saved `cropOffsetPx` (the earlier run's warning
    "made for another crop"; the tool does not use such a choice) is treated like a cover with no `text`: the agent decides its words again
-   and the skill passes a fresh `--text` for it (and `--dino-text` on the back), so the warning clears.
+   and the skill passes a fresh `--text` (and `--author-text` on the front) for it (and `--dino-text` on the back), so the warning clears.
    A cover with a saved offset keeps it, so the brief tells the agent that cover's offset is fixed and its words box is measured against the
    window shown in the copy (the outline at the label's `y=`).
 3. **Dispatch `kdp-crop-check`** (Agent tool, subagent_type `kdp-crop-check`) with the output folder path, **one agent per book** (one agent
@@ -43,7 +43,7 @@ Output folder: the same one `kdp-build` uses, `<repo root>/tmp/kdp-out/<book>-<l
    (`crop/sheet.png` is an overview only, never the basis of a decision; the trial of 2026-11-20 showed it misses feet, legs and small
    animals cut at the bottom edge). It answers one line per key: `<key> | <offset> | f=<fraction> | <reason>`, and `seen: n of n`; then, for
    `front` and `back`, the cover-words lines `front text | box=<left>,<top>,<width>,<height> | text=#RRGGBB | shadow=#RRGGBB | <reason>`,
-   `back text | ...` and `back dino | box=<left>,<top>,<width>,<height> | text=#RRGGBB | shadow=#RRGGBB | <reason>` (or `<key> text | no box | <reason>`;
+   `front author | box=<left>,<top>,<width>,<height> | <reason>` (Slice 47: no colours; or `front author | no box | <reason>`), `back text | ...` and `back dino | box=<left>,<top>,<width>,<height> | text=#RRGGBB | shadow=#RRGGBB | <reason>` (or `<key> text | no box | <reason>`;
    a `back dino` line without a box keeps the QR code and line in the bottom corner). **The placement rule for every block** (front title, back credits,
    back Dino block; Slice 41, and the owner's word on the Town Mouse front: "text on top of trees is better than on top of characters/animals"): the largest
    calm area that fits the block, the block centred in it; completely empty space first, else scenery (trees, sky, foliage, background); never over any
@@ -62,7 +62,7 @@ Output folder: the same one `kdp-build` uses, `<repo root>/tmp/kdp-out/<book>-<l
    `--offset <key>=<pixels>`; an answer of `0` for a key with a saved offset is `--offset <key>=0` (it clears the entry) **only in redo-all mode**; otherwise a
    key with a saved offset is not decided at all and its saved choice is kept. For a key with none saved, `0` needs nothing. A key whose `max` is 0 needs nothing. Rerun with all the offsets, `--crop-sheet` and `--previews` so the folder is ready for the
    visual check. Pass each cover-words line the agent gave for a cover that has no saved choice as `--text <front|back>=<left>,<top>,<width>,<height>,<text>,<shadow>`
-   (the numbers and the two `#RRGGBB` colours as the agent wrote them) and the `back dino` line as `--dino-text back=<left>,<top>,<width>,<height>,<text>,<shadow>` (a line with no box: `--dino-text back=<text>,<shadow>`, which keeps a saved box); a `no box` answer passes nothing
+   (the numbers and the two `#RRGGBB` colours as the agent wrote them) and the `back dino` line as `--dino-text back=<left>,<top>,<width>,<height>,<text>,<shadow>` (a line with no box: `--dino-text back=<text>,<shadow>`, which keeps a saved box) and the `front author` line as `--author-text front=<left>,<top>,<width>,<height>` (Slice 47; the front's colours are fixed gold, so the `text=` of `front text` is ignored by the tool; a front with a saved `author` box keeps it, a stale one, from the "author box ... another crop" warning, is decided again; in redo-all mode `--author-text front=clear` when the agent says `no box`); a `no box` answer passes nothing
    (the fallback stays; in redo-all mode that cover gets `--text <key>=clear`, and `back` also `--dino-text back=clear`, so an old choice does not stay).
    Every saved words choice records the crop offset it was decided for (`forOffsetPx` in `kdp.json`; a `--text` is saved for the offset in effect
    after that run's `--offset`s). The tool itself refuses a choice whose cover offset has since changed: it uses the fallback placement and warns
@@ -70,7 +70,7 @@ Output folder: the same one `kdp-build` uses, `<repo root>/tmp/kdp-out/<book>-<l
    480 px copy (the outline at the offset in effect for that cover; see `kdp-crop-check`). Normal mode keeps saved words choices:
 
    ```powershell
-   dotnet run --project src/PrintTheDamnBook.Cli -- kdp <book.dino> --language <code> --offset 4=120 --offset back=582 --text "front=0.12,0.05,0.76,0.2,#FFF6D8,#1B2A4A" --text "back=0.3,0.06,0.62,0.24,#FFFFFF,#2A1A10" --dino-text "back=0.2,0.45,0.6,0.13,#FFFFFF,#2A1A10" --crop-sheet --previews --out tmp/kdp-out/<book>-<code>
+   dotnet run --project src/PrintTheDamnBook.Cli -- kdp <book.dino> --language <code> --offset 4=120 --offset back=582 --text "front=0.12,0.05,0.76,0.2,#F2C94C,#1B2A4A" --author-text "front=0.15,0.82,0.7,0.05" --text "back=0.3,0.06,0.62,0.24,#FFFFFF,#2A1A10" --dino-text "back=0.2,0.45,0.6,0.13,#FFFFFF,#2A1A10" --crop-sheet --previews --out tmp/kdp-out/<book>-<code>
    ```
 
    The offsets and the words choices are saved in `kdp.json` (written last), so every later run keeps them. A cover warning that a saved text box is
@@ -92,4 +92,4 @@ Output folder: the same one `kdp-build` uses, `<repo root>/tmp/kdp-out/<book>-<l
 ## Report (about 8 lines)
 
 Verdict first: `cropped` or `unsure on <keys>`. Then the offsets set (`key=pixels`, with the agent's reason for each that is not 0), the cover words set
-(`front`, `back`, `dino`: box, colours, reason), the keys kept from `kdp.json`, any "fallback" warning, the folder, and how many runs it took. Never paste the sheet; the folder path is enough.
+(`front`, `front author`, `back`, `dino`: box, colours, reason), the keys kept from `kdp.json`, any "fallback" warning, the folder, and how many runs it took. Never paste the sheet; the folder path is enough.

@@ -40,6 +40,31 @@ public class KdpCommandLineTests
     }
 
     [Fact]
+    public void An_author_text_box_is_read_and_clear_removes_it()
+    {
+        var box = KdpCommandLine.Parse(["a.dino", "--out", "o", "--author-text", "front=0.1,0.78,0.8,0.1"]);
+        var clear = KdpCommandLine.Parse(["a.dino", "--out", "o", "--author-text", "front=clear"]);
+
+        Assert.Null(box.Error);
+        Assert.Equal(new KdpAuthorTextChange(new KdpTextBox(0.1, 0.78, 0.8, 0.1)), box.Request!.AuthorText);
+        Assert.Equal(new KdpAuthorTextChange(null), clear.Request!.AuthorText);
+    }
+
+    [Theory]
+    [InlineData("back=0.1,0.78,0.8,0.1")]
+    [InlineData("front=0.1,0.78,0.8")]
+    [InlineData("front=0.1,0.78,0.8,0.1,#FFFFFF")]
+    [InlineData("front=0.6,0.1,0.5,0.2")]
+    [InlineData("front=a,0.1,0.5,0.2")]
+    public void A_wrong_author_text_is_refused(string value)
+    {
+        var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--author-text", value]);
+
+        Assert.Null(parsed.Request);
+        Assert.NotNull(parsed.Error);
+    }
+
+    [Fact]
     public void The_dino_colours_are_read()
     {
         var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--dino-text", "back=#101010,#fafafa"]);
