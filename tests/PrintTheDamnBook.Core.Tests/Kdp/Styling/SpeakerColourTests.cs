@@ -191,6 +191,31 @@ public class SpeakerColourTests
     }
 
     [Fact]
+    public void Which_of_an_owner_colour_and_a_close_legacy_colour_is_refused_does_not_depend_on_speaker_order()
+    {
+        var saved = new Dictionary<string, string> { ["Seagull"] = "#047857", ["Kathryn"] = "#2F6B34" };
+
+        var seagullFirst = SpeakerPalette.Resolve([Speaker("Seagull", 9), Speaker("Kathryn", 8)], saved, Tints);
+        var kathrynFirst = SpeakerPalette.Resolve([Speaker("Kathryn", 9), Speaker("Seagull", 8)], saved, Tints);
+
+        Assert.Equal("#047857", seagullFirst.Colors["Seagull"]);
+        Assert.Equal("#047857", kathrynFirst.Colors["Seagull"]);
+        Assert.Equal(["Kathryn"], seagullFirst.Rejected.Keys);
+        Assert.Equal(["Kathryn"], kathrynFirst.Rejected.Keys);
+    }
+
+    [Fact]
+    public void When_nothing_reads_on_the_tints_no_two_speakers_share_the_ink_fallback()
+    {
+        IReadOnlyList<Rgb> hopeless = [new Rgb(0x77, 0x77, 0x77)];
+        var speakers = Enumerable.Range(1, 3).Select(i => Speaker($"Animal {i}", 20 - i)).ToList();
+
+        var result = SpeakerPalette.Resolve(speakers, new Dictionary<string, string>(), hopeless);
+
+        Assert.Equal(3, result.Colors.Values.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
+    [Fact]
     public void The_fallback_is_the_owner_palette_of_seven_and_each_colour_passes_contrast_on_white()
     {
         Assert.Equal(SpeakerPalette.Owner, SpeakerPalette.Fallback);

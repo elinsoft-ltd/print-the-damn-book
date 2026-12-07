@@ -41,9 +41,15 @@ colours speakers may have from now on.
 
 - High: D:\print-the-damn-book-worktrees\reviews\owner-colours-high.md (7 fixed, 1 skipped)
 - Medium: D:\print-the-damn-book-worktrees\reviews\owner-colours-medium.md (1 fixed, 2 skipped)
+- Check: D:\print-the-damn-book-worktrees\reviews\owner-colours-check.md (3 fixed, 3 skipped)
+- Check 2: D:\print-the-damn-book-worktrees\reviews\owner-colours-check2.md (0 correctness, 3 nits skipped)
 
 #### From review
 
 - Skipped #8 (`reviews/owner-colours-high.md`): "src/PrintTheDamnBook.Kdp/Styling/KdpStyleChanges.cs:49, nit. The" - the first sentence is: The "owner colours only" rule is enforced only in the CLI parser; by design, user: "saved non-owner colours are still read, only new CLI choices are limited".
 - Skipped #2 (`reviews/owner-colours-medium.md`): "src/PrintTheDamnBook.Core/Kdp/Styling/SpeakerPalette.cs:107 and 153-159, nit. Books built earlier with no saved" - by design, user: "saved colours are kept"; a book with no saved speakers takes the owner's seven, so the re-colour on rerun is intended.
 - Skipped #3 (`reviews/owner-colours-medium.md`): "src/PrintTheDamnBook.Cli/KdpCommandLine.cs:181-183, nit. The owner-only decision lives in the CLI parser" - by design, user: "saved non-owner colours are still read, only new CLI choices are limited"; the two layers differ on purpose.
+- Skipped #3 (`reviews/owner-colours-check.md`): "SpeakerPalette.cs:27, nit. Owner branch of Check ignores againstTriplets and generated" - the owner's pick exempts the owner colours from the triplet check (Decision above: "skips the red rule and the distance check against other owner colours and the triplet colours"); a generated colour past seven speakers only has to differ from the speakers already in the book.
+- Skipped #4 (`reviews/owner-colours-check.md`): "src/PrintTheDamnBook.Cli/KdpCommandLine.cs:181, nit. CLI refuses non-owner colours; KdpStyleChanges/Resolve accept" - by design, user: "saved non-owner colours are still read, only new CLI choices are limited"; same as medium #3.
+- Skipped #6 (`reviews/owner-colours-check.md`): "tests/PrintTheDamnBook.Core.Tests/Kdp/Styling/SpeakerColourTests.cs:167, nit. Pairwise-palette test pins 0.09 and the" - the pin is the point: it records the owner's two pairs that sit under 0.10 on purpose, so a palette edit that changes them should fail and be looked at.
+- Skipped check2 nits 1-3 (`reviews/owner-colours-check2.md`): stale saved colour counts as taken, InkOrNearBlack wrap only past ~200 unreadable speakers, owner triplet exemption is by design.

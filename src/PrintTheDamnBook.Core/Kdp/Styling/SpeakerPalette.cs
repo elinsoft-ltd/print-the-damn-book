@@ -114,7 +114,8 @@ public static class SpeakerPalette
     {
         var colors = new Dictionary<string, string>(StringComparer.Ordinal);
         var rejected = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var speaker in speakers.Where(s => saved.ContainsKey(s.Name)))
+        // Owner colours first, so which of an owner and a legacy colour that sit too close is refused never depends on the speakers' order.
+        foreach (var speaker in speakers.Where(s => saved.ContainsKey(s.Name)).OrderBy(s => SpeakerColourRules.IsOwnerColour(saved[s.Name]) ? 0 : 1))
         {
             var hex = saved[speaker.Name];
             var why = SpeakerColourRules.Check(hex, tints, colors.Values, againstTriplets: !SpeakerColourRules.IsOwnerColour(hex));
@@ -156,7 +157,21 @@ public static class SpeakerPalette
         var best = readable.Where(c => Chroma(StyleColors.Parse(c)) >= minChroma && !taken.Contains(c))
             .OrderByDescending(c => takenRgb.Count == 0 ? 1 : takenRgb.Min(t => SpeakerColourRules.Distance(StyleColors.Parse(c), t))).FirstOrDefault();
         // Dark page tints can leave none at the palette's chroma: take the most chromatic one that reads; near-black Ink only when nothing reads at all.
-        return best ?? readable.Where(c => !taken.Contains(c)).OrderByDescending(c => Chroma(StyleColors.Parse(c))).FirstOrDefault() ?? StyleColors.Ink;
+        return best ?? readable.Where(c => !taken.Contains(c)).OrderByDescending(c => Chroma(StyleColors.Parse(c))).FirstOrDefault() ?? InkOrNearBlack(taken);
+    }
+
+    /// <summary>Ink when no speaker has it yet; else a near-black one step lighter each time, so two speakers never share a colour.</summary>
+    private static string InkOrNearBlack(List<string> taken)
+    {
+        var ink = StyleColors.Parse(StyleColors.Ink);
+        for (var step = 0; ; step++)
+        {
+            var hex = StyleColors.ToHex(new Rgb((byte)(ink.R + step), (byte)(ink.G + step), (byte)(ink.B + step)));
+            if (!taken.Contains(hex, StringComparer.OrdinalIgnoreCase))
+            {
+                return hex;
+            }
+        }
     }
 
     /// <summary>OKLab chroma: how far a colour is from grey. A generated colour keeps at least the palette's lowest, so it is never near-black (Slice 49).</summary>

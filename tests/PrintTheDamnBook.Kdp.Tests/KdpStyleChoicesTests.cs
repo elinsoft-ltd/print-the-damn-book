@@ -198,6 +198,29 @@ public class KdpStyleChoicesTests
     }
 
     [Fact]
+    public void An_owner_colour_already_saved_for_another_speaker_is_refused_and_kdp_json_is_unchanged()
+    {
+        var folder = SyntheticBook.NewFolder();
+        try
+        {
+            var dino = Dino(folder);
+            var outFolder = Path.Combine(folder, "out");
+            KdpExporter.Export(Request(dino, outFolder, new KdpStyleChanges(new Dictionary<string, string?> { ["Seagull"] = "#9A3412" })));
+            var path = Path.Combine(outFolder, KdpBookSettings.FileName);
+            var before = File.ReadAllText(path);
+
+            var refused = Assert.Throws<KdpException>(() => KdpExporter.Export(Request(dino, outFolder, new KdpStyleChanges(new Dictionary<string, string?> { ["Izzy"] = "#9A3412" }))));
+
+            Assert.Contains("already another speaker's colour", refused.Message, StringComparison.Ordinal);
+            Assert.Equal(before, File.ReadAllText(path));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void A_kdp_json_that_cannot_be_read_is_left_as_it_is_when_styles_are_given()
     {
         var folder = SyntheticBook.NewFolder();
