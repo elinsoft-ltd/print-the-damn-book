@@ -85,7 +85,7 @@ the window then keeps, `480 px` tall on the copy), from what you see inside it.
   box whose top-left corner is at (60, 200) on the copy and which is 300 by 90 px gives `left = 0.125`, `top = (200 - 139) / 487 = 0.125`,
   `width = 0.625`, `height = 0.185`. Never subtract the label's `y=` value itself from a copy pixel. The
   code measures the fractions against exactly that area, so never use 480 as the window's height and never subtract the bleed. The box
-  belongs to the window at that offset: if the offset is changed later the box is dropped and the words are decided again. Titles are wide and short (about `width` 0.6 to 0.85, `height` 0.15 to 0.25); credits are narrower and
+  belongs to the window at that offset: if the offset is changed later the box is dropped and the words are decided again. Titles are wide and short (**the front title box is at least `width` 0.70**, like a classic paperback title spanning the cover; a 0.35 wide pick came out at about 30% and was too small; `height` 0.15 to 0.25; balloons, flags, masts, bunting, sails and sky are scenery the title may sit over, never a character's face or an animal; if no calm area 0.70 wide exists, take the widest scenery strip of at least 0.70 and say so in the reason, never a small empty patch; other titles about `width` 0.6 to 0.85); credits are narrower and
   taller. The tool shrinks the words to fit the box, so make the box as roomy as the empty space allows, never bigger.
 - **Keep clear of**: the outer 7 percent of the window on every side (the safe margin is 0.5 in inside the trim edge, so about 0.625 in
   from the window's outer edges; the tool cuts a box back to it), and on the back the

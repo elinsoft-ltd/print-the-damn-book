@@ -47,7 +47,7 @@ Output folder: the same one `kdp-build` uses, `<repo root>/tmp/kdp-out/<book>-<l
    a `back dino` line without a box keeps the QR code and line in the bottom corner). **The placement rule for every block** (front title, back credits,
    back Dino block; Slice 41, and the owner's word on the Town Mouse front: "text on top of trees is better than on top of characters/animals"): the largest
    calm area that fits the block, the block centred in it; completely empty space first, else scenery (trees, sky, foliage, background); never over any
-   character or animal, however small (birds included); blocks never overlap each other nor the barcode corner. Put this rule in every brief, so
+   character or animal, however small (birds included); **the front title box is at least 0.70 of the window wide** (owner, 2026-12-07: a classic paperback title spans the cover; balloons, flags, masts, bunting, sails and sky are scenery it may sit over, never a character's face or an animal; with no calm area that wide, the agent takes the widest scenery strip of at least 0.70 and says so, never a small empty patch); blocks never overlap each other nor the barcode corner. Put this rule in every brief, so
    the agent does not fall back to "credits at the top, QR in the corner". **The brief also gives the number of credit lines of the back cover**
    (the count `BackCoverWording.Lines` in Core makes: one story line, plus one "retold by" line only when the book's credits say retold, one
    illustration line and one date line, so 3 or 4; read the book's credits, never guess), so the agent sizes the credits box to that many

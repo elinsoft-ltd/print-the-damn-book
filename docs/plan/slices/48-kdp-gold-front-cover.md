@@ -1,6 +1,6 @@
 ### Slice 48 — Amazon KDP: a gold storybook title and the author's name on the front cover
 
-*Built 2026-12-07 on `feat/kdp-gold-front-cover`, not merged, look on a printed proof not yet checked.*
+*Built 2026-12-07 on `feat/kdp-gold-front-cover`, merged as PR #114 (0b78160), look on a printed proof not yet checked.*
 
 **Touches:** `src/PrintTheDamnBook.App/Fonts/` (two new OFL font files and their licence), `src/PrintTheDamnBook.App/Services/FontLicences.cs`,
 `src/PrintTheDamnBook.Kdp/KdpFonts.cs`, `src/PrintTheDamnBook.Kdp/PrintTheDamnBook.Kdp.csproj`, `src/PrintTheDamnBook.Kdp/Cover/`,
@@ -93,7 +93,11 @@ Findings files (outside the repo):
 - Skipped #2 (`reviews/gold-cover-medium.md`): "a saved front text colour is silently ignored" - by design: the user asked "gold color instead of black", and the Colour decision says the saved `text` colour of `covers.front.text` is ignored for the front from now on.
 - Skipped #3 (`reviews/gold-cover-medium.md`): "fallback title is always gold" - by design: the user asked "gold color instead of black", and the Colour decision fixes the front title as always gold #F2C94C with a dark shadow.
 
-#### For CLAUDE.md
+#### Changed after merge
+
+- 2026-12-07, owner feedback while building Happy Birthday Seagull: the first agent pick for the front title box was 0.35 wide and came out at about 30% of the cover, too small. The front title box must now be at least 0.70 of the window wide (a classic paperback title spanning the cover). Balloons, flags, masts, bunting, sails and sky count as scenery the title may sit over; never a character's face or an animal. If no calm area that wide exists, the agent picks the widest scenery strip of at least 0.70 and says so, rather than a small empty patch. Applied in `.claude/agents/kdp-crop-check.md` and `.claude/skills/kdp-crop/SKILL.md`.
+
+#### For CLAUDE.md (lifted 2026-12-07)
 
 - Replace "The front carries the title only; the credits are on the back." with "The front carries the gold Cinzel title and the author line (Slice 48: docs/plan/slices/48-kdp-gold-front-cover.md); the credits are on the back."
 
