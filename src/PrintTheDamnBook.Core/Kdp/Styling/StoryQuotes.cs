@@ -13,16 +13,67 @@ public static class StoryQuotes
     public static IReadOnlyList<StoryQuote> Find(IReadOnlyList<StoryToken> tokens, StoryVoices voices)
     {
         var quotes = new List<StoryQuote>();
+        var previousClose = -1;
         foreach (var (open, close) in Spans(tokens))
         {
             var words = Enumerable.Range(open + 1, Math.Max(0, close - open - 1)).Where(i => tokens[i].IsWord).ToList();
             if (words.Count > 0)
             {
-                quotes.Add(Attribute(tokens, voices, words, open, close));
+                var quote = Attribute(tokens, voices, words, open, close);
+                if (!quote.HasVerb && quotes.Count > 0 && Continues(tokens, voices, quotes[^1], previousClose, open, close))
+                {
+                    quote = quote with { Speaker = quotes[^1].Speaker, IsSong = quotes[^1].IsSong };
+                }
+
+                quotes.Add(quote);
+                previousClose = close;
             }
         }
 
         return quotes;
+    }
+
+    /// <summary>
+    /// True when this quote carries on the previous one: the previous quote has its own attribution (an inherited speaker never chains on), every word
+    /// between the two quotes is that attribution (a speech verb, the speaker's name, an adverb in -ly), and the narration right after this quote names
+    /// nobody else ("…" said Kathryn. "…" Seagull beamed. is Seagull's, so it is left null).
+    /// </summary>
+    private static bool Continues(IReadOnlyList<StoryToken> tokens, StoryVoices voices, StoryQuote previous, int previousClose, int open, int close)
+    {
+        if (previous.Speaker is not { } speaker || !previous.HasVerb)
+        {
+            return false;
+        }
+
+        var between = Enumerable.Range(previousClose + 1, Math.Max(0, open - previousClose - 1)).Where(i => tokens[i].IsWord).ToList();
+        if (!IsOwnAttribution(tokens, voices, speaker, between))
+        {
+            return false;
+        }
+
+        var after = EndsClauseAfter(tokens, close) ? [] : ClauseWords(tokens, close + 1, forward: true);
+        return !Enumerable.Range(0, after.Count).Any(w => voices.NameAt(tokens, after, w) is { } name && name.Name != speaker);
+    }
+
+    /// <summary>True when the words between two quotes are exactly one attribution clause of <paramref name="speaker"/>: a speech verb and the name, in either order, and at most one adverb in -ly, with no clause end inside.</summary>
+    private static bool IsOwnAttribution(IReadOnlyList<StoryToken> tokens, StoryVoices voices, string speaker, List<int> between)
+    {
+        if (between.Count == 0 || Enumerable.Range(between[0], between[^1] - between[0] + 1).Any(i => !tokens[i].IsWord && StoryBoundaries.HasBoundary(tokens[i].Text)))
+        {
+            return false;
+        }
+
+        var name = voices.Cast.First(n => n.Name == speaker);
+        var core = between.ToList();
+        var adverb = core.FindIndex(i => tokens[i].Key.EndsWith("ly", StringComparison.Ordinal) && !voices.IsSpeechVerb(tokens[i]) && !voices.Cast.Any(n => n.Keys.Contains(tokens[i].Key)));
+        if (adverb >= 0)
+        {
+            core.RemoveAt(adverb);
+        }
+
+        var verbFirst = core.Count > 0 && voices.IsSpeechVerb(tokens[core[0]]);
+        var verbAt = verbFirst ? 0 : core.Count - 1;
+        return core.Count == name.Keys.Count + 1 && voices.IsSpeechVerb(tokens[core[verbAt]]) && voices.NameAt(tokens, core, verbFirst ? 1 : 0)?.Name == speaker;
     }
 
     /// <summary>The gap indices where each quote opens and closes (the end of the paragraph closes one left open).</summary>
@@ -97,7 +148,8 @@ public static class StoryQuotes
     {
         for (var w = 0; w < window.Count; w++)
         {
-            if (voices.IsSpeechVerb(tokens[window[w]]))
+            var nobodyNamed = voices.IsNameBeforeVerb(tokens[window[w]]) && !voices.NamesAnyone(tokens, window);
+            if (voices.IsSpeechVerb(tokens[window[w]]) && !nobodyNamed)
             {
                 return (w, voices.Beside(tokens, window, w), voices.IsSongVerb(tokens[window[w]]));
             }

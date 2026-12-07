@@ -78,7 +78,7 @@ public static class KdpStyleSheetWriter
         text.AppendLine();
         if (analysis.PagesWithUnknownSpeaker.Count > 0)
         {
-            text.AppendLine($"A quote on story page(s) {string.Join(", ", analysis.PagesWithUnknownSpeaker)} has no speaker from the cast (a pronoun or no attribution); it stays in ink.");
+            text.AppendLine($"A quote on story page(s) {string.Join(", ", analysis.PagesWithUnknownSpeaker)} has no speaker from the cast (a group, a pronoun or no attribution); it stays in ink.");
             text.AppendLine();
         }
     }

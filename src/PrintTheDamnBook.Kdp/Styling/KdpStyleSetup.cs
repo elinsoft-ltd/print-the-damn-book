@@ -70,7 +70,7 @@ internal static class KdpStyleSetup
 
         if (analysis.PagesWithUnknownSpeaker.Count > 0)
         {
-            yield return $"styles: no speaker found from the cast for a quote on story page(s) {string.Join(", ", analysis.PagesWithUnknownSpeaker)} (a pronoun or no attribution); it stays in ink.";
+            yield return $"styles: no speaker found from the cast for a quote on story page(s) {string.Join(", ", analysis.PagesWithUnknownSpeaker)} (a group, a pronoun or no attribution); it stays in ink.";
         }
     }
 }

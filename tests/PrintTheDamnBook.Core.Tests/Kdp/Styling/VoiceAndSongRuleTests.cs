@@ -97,7 +97,7 @@ public class VoiceAndSongRuleTests
     {
         var byParagraph = XMarksSquawk.Split('\n').Where(p => p.Length > 0).SelectMany(p => Quotes(p, XMarksCast)).ToList();
 
-        Assert.Equal(["Seagull", "Kathryn", null], byParagraph.Select(q => q.Speaker));
+        Assert.Equal(["Seagull", "Kathryn", "Kathryn"], byParagraph.Select(q => q.Speaker));
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class VoiceAndSongRuleTests
         var duck = Voiced(DuckGreatBig, ("Mother Duck", SeagullBlue));
 
         Assert.Equal(KathrynGreen, LookOf(ginger, "Stop").Color);
-        Assert.Equal(StyleColors.Ink, LookOf(ginger, "cuddle").Color);
+        Assert.Equal(KathrynGreen, LookOf(ginger, "cuddle").Color);
         Assert.Equal(KathrynGreen, LookOf(red, "eyes").Color);
         Assert.Equal(SeagullBlue, LookOf(red, "better").Color);
         Assert.Equal(SeagullBlue, LookOf(pigs, "play").Color);
@@ -205,10 +205,10 @@ public class VoiceAndSongRuleTests
         var analysis = SpeakerAnalysis.Analyse(pages, Voices(XMarksCast));
 
         Assert.Equal(["Kathryn", "Seagull", "Izzy", "Billy"], analysis.Speakers.Select(s => s.Name));
-        Assert.Equal(2, analysis.Speakers[0].Lines);
+        Assert.Equal(3, analysis.Speakers[0].Lines);
         Assert.Equal([1, 3], analysis.Speakers[0].Pages);
         Assert.Equal("Kathryn", analysis.MostLines!.Name);
-        Assert.Equal([1, 3], analysis.PagesWithUnknownSpeaker);
+        Assert.Equal([3], analysis.PagesWithUnknownSpeaker);
         Assert.True(analysis.HasSongs);
     }
 
