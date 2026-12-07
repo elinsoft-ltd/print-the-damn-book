@@ -8,7 +8,7 @@
 
 **Migrations:** none
 
-**Depends on:** Slice 38 (merged). Takes over Slice 40 items A and B; Slice 40 keeps C, D and E.
+**Depends on:** Slice 38 (merged). Takes over old Slice 40 items A and B; Slice 39 (which absorbed 40 on 2026-12-07) keeps C, D and E.
 
 #### Why
 
@@ -91,7 +91,7 @@ no hardcover slice.
   keyword 1 is now "fussy eater kids tale"; skill rule and checker ban (read aloud, audio, sound book, talking book, listening), with tests.
 - [x] B. Name prefix: catalog field (`prefix`, Ashkan Sirous must carry "Mr." on every row), checker, robot fills the Prefix box of
   the primary author and each contributor row (value includes the prefix, so a name already on the page still reads as changed); tests.
-- [ ] C. Series (Slice 40 A and B): done: catalog `series` `{number, names: {lang: name}}` (Love from Seagull Island 1, X Marks 2,
+- [ ] C. Series (old Slice 40 A and B, now in Slice 39): done: catalog `series` `{number, names: {lang: name}}` (Love from Seagull Island 1, X Marks 2,
   others empty), checker (shape, duplicate numbers per language), series fields in the plan and dry run. NOT done: the robot does not
   write the series: "Create series" > "Main content" > "Go to series setup" saves the title and opens a series-setup page no read-only
   capture can reach (`SERIES.confirmed` false; `draft` says "not set: series" in the summary).

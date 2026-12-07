@@ -1,5 +1,7 @@
 ### Slice 33 — Amazon KDP: other languages, right-to-left and Farsi/Arabic Kindle
 
+*Merged into Slice 39 (2026-12-07, one request one slice).* Full text now in [39](39-kdp-robot-languages-and-updates.md); this file is kept as written.
+
 *Planned 2026-11-19 from the Scope Inbox doc
 [2026-11-18-amazon-kdp-export.md](https://drive.google.com/file/d/16B6KoIGXtHRXaRS8VvQcopP5RyJhcUIM/view?usp=drivesdk)
 (milestone 7). Same gate as Slice 32: starts only when the owner says the first two paperbacks sold enough (doc's kill

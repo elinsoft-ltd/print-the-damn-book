@@ -56,7 +56,7 @@ Approved by the owner, 2026-11-20 (RefineScope answers):
 Decided by this planning session, 2026-11-20:
 - **One catalog file** `kdp/catalog.json` holds only what no other file holds: per book its id (the
   `D:\ReadTheStupidText\content\dino\<id>` folder name), the `.dino` it builds from, the languages to publish, its series
-  and number (Slice 40), contributors, and price. Titles come from the book's own `titles.json`, listing text from
+  and number (Slice 39), contributors, and price. Titles come from the book's own `titles.json`, listing text from
   `kdp/listings/<book>/<lang>.md`; never copied into the catalog.
 - **What KDP holds is recorded** in `kdp/state/<book>/<lang>.json` after each run: the KDP title id, the state the
   robot last read (draft, in review, live), and a hash of each field it set. The robot always reads the live KDP page
@@ -89,7 +89,7 @@ Decided by this planning session, 2026-11-20:
 - [x] D. `status` command: reads the bookshelf and prints each title, format, language, state and KDP id; writes
   `kdp/state/`.
 - [x] E. (built, blocked on confirmed page maps: `draft` refuses until they are rewritten from `capture` files) `draft <book> <lang>` command for a paperback: creates the title (or opens the existing one from `kdp/state/`),
-  fills *Paperback Details* from the listing (language, title, subtitle, series fields left for Slice 40, authors,
+  fills *Paperback Details* from the listing (language, title, subtitle, series fields left for Slice 39, authors,
   description, publishing rights, keywords, categories, reading age, AI-content answers), *Paperback Content* (free KDP
   ISBN, premium colour, 8.5 x 8.5 in, bleed, matte or glossy from the catalog, upload `interior.pdf` and `cover.pdf` from
   `tmp/kdp-out/<book>-<lang>/`, wait for KDP's file check and copy its messages), *Pricing* (territories and price from

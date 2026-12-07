@@ -36,4 +36,5 @@ Slices 7 to 11 merged 2026-10-22. Slices 14-16 merged 2026-10-26/27. Slices 17, 
 | 36 | Amazon KDP: an agent picks every picture's crop, a cover without white boxes, tinted text pages | built | #85 | | [36](../slices/36-kdp-crop-agent-and-cover.md) |
 | 37 | Amazon KDP: the crop agent also places the cover text and picks its colours | built | #88 | | [37](../slices/37-kdp-cover-text-by-agent.md) |
 | 46 | Amazon KDP: styled story text (R1-R10) and redesigned front and back pages, every book | built (X Marks, English accepted by the owner 2026-11-25) | #105 | | [46](../slices/46-kdp-styled-story-text.md) |
+| 45 | Amazon KDP: the Dino block sits right under the credits on the back cover, and no white barcode box | built (code on main in d132516; owner's look at the X Marks pilot cover still open) | | | [45](../slices/45-kdp-back-cover-gap.md) |
 | 48 | Amazon KDP: a gold storybook title and the author's name on the front cover | built | #114 | | [48](../slices/48-kdp-gold-front-cover.md) |

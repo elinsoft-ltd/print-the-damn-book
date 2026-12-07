@@ -2,6 +2,10 @@
 
 Every open "Not yet verified" check, one block per slice, newest first. Remove a line when it passes on a device or the user confirms it.
 
+### Slice 45: Amazon KDP: the Dino block sits right under the credits on the back cover, and no white barcode box ([slice](slices/45-kdp-back-cover-gap.md))
+
+- [owner] The owner looks at the rebuilt X Marks the Treasure! (English) back cover (built 2026-11-25 into `tmp/x-marks-en/` of the Slice 45 worktree; rebuild if that folder is gone). Other books get the fix only after the owner says so.
+
 ### Slice 48: Amazon KDP: a gold storybook title and the author's name on the front cover ([slice](slices/48-kdp-gold-front-cover.md))
 
 - [owner] The look on a printed proof.
