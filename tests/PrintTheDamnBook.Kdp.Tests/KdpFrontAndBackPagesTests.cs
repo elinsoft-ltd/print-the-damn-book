@@ -1,5 +1,6 @@
 using PrintTheDamnBook.Core.Dino;
 using PrintTheDamnBook.Core.Kdp;
+using PrintTheDamnBook.Core.Kdp.Styling;
 using PrintTheDamnBook.Core.Text;
 using PrintTheDamnBook.Kdp.StyleSheet;
 using PrintTheDamnBook.Kdp.Styling;
@@ -114,7 +115,7 @@ public class KdpFrontAndBackPagesTests
         var kathryn = page.GetWords().Single(w => w.Text == "Kathryn").Letters[0];
         Assert.Equal(20, kathryn.PointSize, 0.5);
         var colour = kathryn.Color.ToRGBValues();
-        Assert.InRange(colour.r * 255, 0x0E - 2, 0x0E + 2); // the second fallback colour, #0E6B78 (the first, #1F4FA0, is Seagull's)
+        Assert.InRange(colour.r * 255, 0x04 - 2, 0x04 + 2); // the second owner colour, Emerald #047857 (the first, Cinnamon #9A3412, is Seagull's)
     }
 
     private const string FarsiTitle = "مرغ دریایی و کلاه";
@@ -174,6 +175,18 @@ public class KdpFrontAndBackPagesTests
         var first = PageOf(a, plain, KdpPageRole.Title).GetImages().Single();
         var second = PageOf(b, saved, KdpPageRole.Title).GetImages().Single();
         Assert.NotEqual(first.RawBytes.ToArray(), second.RawBytes.ToArray());
+    }
+
+    [Fact]
+    public void The_style_sheet_tells_the_agent_to_use_only_the_owners_seven_colours()
+    {
+        var input = Book(Cast);
+
+        var text = KdpStyleSheetWriter.Build(input, KdpInterior.Build(input));
+
+        Assert.Contains("only these", text, StringComparison.Ordinal);
+        Assert.All(SpeakerPalette.Owner, hex => Assert.Contains(hex, text, StringComparison.Ordinal));
+        Assert.DoesNotContain("not red, clearly different", text, StringComparison.Ordinal);
     }
 
     [Fact]

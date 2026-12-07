@@ -2,7 +2,7 @@ using PrintTheDamnBook.Core.Text;
 
 namespace PrintTheDamnBook.Core.Kdp.Styling;
 
-/// <summary>The speaker colour rules of <c>docs/design/kdp-typography.md</c>: dark enough on white and on every page tint, not red, clearly different from the other speakers and from the R4 colours.</summary>
+/// <summary>The speaker colour rules of <c>docs/design/kdp-typography.md</c>: dark enough on white and on every page tint, not red, clearly different from the other speakers and from the R4 colours; the owner's seven (<see cref="SpeakerPalette.Owner"/>, Slice 49) skip the red rule and the distance checks against each other and the R4 colours.</summary>
 public static class SpeakerColourRules
 {
     private static readonly Rgb White = new(0xFF, 0xFF, 0xFF);
@@ -24,6 +24,16 @@ public static class SpeakerColourRules
         }
 
         var colour = StyleColors.Parse(normal);
+        if (IsOwnerColour(normal))
+        {
+            // Slice 49: the owner's seven are exempt from the red rule and from the distance rule against other owner colours and the triplets;
+            // contrast still applies, no two speakers share one, and a non-owner (saved or generated) colour in the book keeps its distance.
+            var taken = others.ToList();
+            return Contrast(normal, colour, tints)
+                ?? (taken.Contains(normal, StringComparer.OrdinalIgnoreCase) ? $"{normal} is already another speaker's colour." : null)
+                ?? Distinct(normal, colour, taken.Where(o => !IsOwnerColour(o)));
+        }
+
         return Contrast(normal, colour, tints) ?? Red(normal, colour) ?? Distinct(normal, colour, againstTriplets ? others.Concat(StyleSpec.TripletColors) : others);
     }
 
@@ -68,6 +78,10 @@ public static class SpeakerColourRules
         return null;
     }
 
+    /// <summary>True when <paramref name="hex"/> is one of the owner's seven speaker colours (<see cref="SpeakerPalette.Owner"/>), in any letter case (Slice 49).</summary>
+    public static bool IsOwnerColour(string hex) =>
+        KdpHexColor.TryNormalize(hex, out var normal) && SpeakerPalette.Owner.Contains(normal, StringComparer.OrdinalIgnoreCase);
+
     public static double Distance(Rgb x, Rgb y)
     {
         var (l1, a1, b1) = Oklab.From(x);
@@ -82,9 +96,15 @@ public sealed record SpeakerPaletteResult(IReadOnlyDictionary<string, string> Co
 /// <summary>Gives every speaker of a book a colour: the one saved in <c>kdp.json</c> when it passes the rules, else the next fallback palette colour that does (Slice 46 item E).</summary>
 public static class SpeakerPalette
 {
-    /// <summary>The five colours of the owner's spec, then five more (desk).</summary>
-    public static readonly IReadOnlyList<string> Fallback =
-        ["#1F4FA0", "#0E6B78", "#6A3A96", "#2F6B34", "#8A4B12", "#5B3A8C", "#1D5C5C", "#7A4A2A", "#3A4F8A", "#4A6B1F"];
+    /// <summary>The colours a speaker may have from now on, in the owner's order: Cinnamon, Emerald, Cyan, Orchid, Berry pink, Magenta, Royal blue (owner, 2026-12-07; Slice 49).</summary>
+    public static readonly IReadOnlyList<string> Owner =
+        ["#9A3412", "#047857", "#0E7490", "#9333EA", "#BE185D", "#A21CAF", "#1D4ED8"];
+
+    /// <summary>The names of <see cref="Owner"/>, in the same order, for messages and the style agent.</summary>
+    public static readonly IReadOnlyList<string> OwnerNames = ["Cinnamon", "Emerald", "Cyan", "Orchid", "Berry pink", "Magenta", "Royal blue"];
+
+    /// <summary>The palette a speaker without a saved colour draws from: the owner's seven.</summary>
+    public static readonly IReadOnlyList<string> Fallback = Owner;
 
     private const double HueStepDegrees = 15;
     private static readonly double[] GeneratedLightnesses = [0.42, 0.34, 0.50];
@@ -94,10 +114,11 @@ public static class SpeakerPalette
     {
         var colors = new Dictionary<string, string>(StringComparer.Ordinal);
         var rejected = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var speaker in speakers.Where(s => saved.ContainsKey(s.Name)))
+        // Owner colours first, so which of an owner and a legacy colour that sit too close is refused never depends on the speakers' order.
+        foreach (var speaker in speakers.Where(s => saved.ContainsKey(s.Name)).OrderBy(s => SpeakerColourRules.IsOwnerColour(saved[s.Name]) ? 0 : 1))
         {
             var hex = saved[speaker.Name];
-            var why = SpeakerColourRules.Check(hex, tints, colors.Values);
+            var why = SpeakerColourRules.Check(hex, tints, colors.Values, againstTriplets: !SpeakerColourRules.IsOwnerColour(hex));
             if (why is null)
             {
                 colors[speaker.Name] = hex.ToUpperInvariant();
@@ -130,10 +151,34 @@ public static class SpeakerPalette
     /// </summary>
     private static string Generated(IReadOnlyList<Rgb> tints, List<string> taken)
     {
-        var candidates = GeneratedColours().Where(c => SpeakerColourRules.Check(c, tints, [], againstTriplets: false) is null).ToList();
+        var minChroma = Owner.Min(c => Chroma(StyleColors.Parse(c)));
+        var readable = GeneratedColours().Where(c => SpeakerColourRules.Check(c, tints, [], againstTriplets: false) is null).ToList();
         var takenRgb = taken.Select(StyleColors.Parse).ToList();
-        var best = candidates.Where(c => !taken.Contains(c)).OrderByDescending(c => takenRgb.Count == 0 ? 1 : takenRgb.Min(t => SpeakerColourRules.Distance(StyleColors.Parse(c), t))).FirstOrDefault();
-        return best ?? StyleColors.Ink;
+        var best = readable.Where(c => Chroma(StyleColors.Parse(c)) >= minChroma && !taken.Contains(c))
+            .OrderByDescending(c => takenRgb.Count == 0 ? 1 : takenRgb.Min(t => SpeakerColourRules.Distance(StyleColors.Parse(c), t))).FirstOrDefault();
+        // Dark page tints can leave none at the palette's chroma: take the most chromatic one that reads; near-black Ink only when nothing reads at all.
+        return best ?? readable.Where(c => !taken.Contains(c)).OrderByDescending(c => Chroma(StyleColors.Parse(c))).FirstOrDefault() ?? InkOrNearBlack(taken);
+    }
+
+    /// <summary>Ink when no speaker has it yet; else a near-black one step lighter each time, so two speakers never share a colour.</summary>
+    private static string InkOrNearBlack(List<string> taken)
+    {
+        var ink = StyleColors.Parse(StyleColors.Ink);
+        for (var step = 0; ; step++)
+        {
+            var hex = StyleColors.ToHex(new Rgb((byte)(ink.R + step), (byte)(ink.G + step), (byte)(ink.B + step)));
+            if (!taken.Contains(hex, StringComparer.OrdinalIgnoreCase))
+            {
+                return hex;
+            }
+        }
+    }
+
+    /// <summary>OKLab chroma: how far a colour is from grey. A generated colour keeps at least the palette's lowest, so it is never near-black (Slice 49).</summary>
+    public static double Chroma(Rgb colour)
+    {
+        var (_, a, b) = Oklab.From(colour);
+        return Math.Sqrt(a * a + b * b);
     }
 
     private static IEnumerable<string> GeneratedColours()

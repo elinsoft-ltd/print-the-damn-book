@@ -1,5 +1,6 @@
 using PrintTheDamnBook.Cli;
 using PrintTheDamnBook.Core.Kdp;
+using PrintTheDamnBook.Core.Kdp.Styling;
 using PrintTheDamnBook.Kdp.Styling;
 
 namespace PrintTheDamnBook.Kdp.Tests;
@@ -17,12 +18,12 @@ public class KdpStyleChoicesTests
     [Fact]
     public void A_speaker_a_main_character_and_a_title_picture_are_read()
     {
-        var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--speaker", "Seagull=#2f6b34", "--speaker", "Pancake Polly=#8A4B12", "--main-character", "Seagull=she speaks most", "--title-picture", "3=0.5,0.4,0.6"]);
+        var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--speaker", "Seagull=#047857", "--speaker", "Pancake Polly=#9A3412", "--main-character", "Seagull=she speaks most", "--title-picture", "3=0.5,0.4,0.6"]);
 
         Assert.Null(parsed.Error);
         var styles = parsed.Request!.Styles!;
-        Assert.Equal("#2F6B34", styles.Speakers!["Seagull"]);
-        Assert.Equal("#8A4B12", styles.Speakers["Pancake Polly"]);
+        Assert.Equal("#047857", styles.Speakers!["Seagull"]);
+        Assert.Equal("#9A3412", styles.Speakers["Pancake Polly"]);
         Assert.Equal(new KdpMainCharacterChange("Seagull", "she speaks most"), styles.MainCharacter);
         Assert.Equal(new KdpTitlePictureChange(new KdpTitlePicture(3, 0.5, 0.4, 0.6)), styles.TitlePicture);
     }
@@ -44,10 +45,23 @@ public class KdpStyleChoicesTests
         Assert.Null(KdpCommandLine.Parse(["a.dino", "--out", "o"]).Request!.Styles);
     }
 
+    [Fact]
+    public void Every_owner_colour_is_accepted_by_the_command_line()
+    {
+        foreach (var hex in SpeakerPalette.Owner)
+        {
+            var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--speaker", $"Seagull={hex.ToLowerInvariant()}"]);
+
+            Assert.Null(parsed.Error);
+            Assert.Equal(hex, parsed.Request!.Styles!.Speakers!["Seagull"]);
+        }
+    }
+
     [Theory]
-    [InlineData("Seagull=#9CB4E0", "too light")]
-    [InlineData("Seagull=#A31515", "red")]
-    [InlineData("Seagull=#1F5FA8", "too close")]
+    [InlineData("Seagull=#9CB4E0", "#9CB4E0 is not one of the speaker colours: Cinnamon #9A3412")]
+    [InlineData("Seagull=#17306E", "#17306E is not one of the speaker colours")]
+    [InlineData("Seagull=#A31515", "Royal blue #1D4ED8")]
+    [InlineData("Seagull=#1F5FA8", "is not one of the speaker colours")]
     [InlineData("Seagull=blue", "not a colour")]
     [InlineData("Seagull", "not Seagull")]
     public void A_speaker_colour_that_fails_the_rules_is_refused_saying_which(string value, string reason)
@@ -156,6 +170,49 @@ public class KdpStyleChoicesTests
             Assert.Contains("not in the book's cast", main.Message, StringComparison.Ordinal);
             Assert.Contains("has 3 story pages", title.Message, StringComparison.Ordinal);
             Assert.False(File.Exists(Path.Combine(outFolder, KdpBookSettings.FileName)));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Two_speakers_given_the_same_owner_colour_in_one_run_are_refused_and_nothing_is_written()
+    {
+        var folder = SyntheticBook.NewFolder();
+        try
+        {
+            var outFolder = Path.Combine(folder, "out");
+            var styles = new KdpStyleChanges(new Dictionary<string, string?> { ["Seagull"] = "#9A3412", ["Izzy"] = "#9A3412" });
+
+            var refused = Assert.Throws<KdpException>(() => KdpExporter.Export(Request(Dino(folder), outFolder, styles)));
+
+            Assert.Contains("already another speaker's colour", refused.Message, StringComparison.Ordinal);
+            Assert.False(File.Exists(Path.Combine(outFolder, KdpBookSettings.FileName)));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void An_owner_colour_already_saved_for_another_speaker_is_refused_and_kdp_json_is_unchanged()
+    {
+        var folder = SyntheticBook.NewFolder();
+        try
+        {
+            var dino = Dino(folder);
+            var outFolder = Path.Combine(folder, "out");
+            KdpExporter.Export(Request(dino, outFolder, new KdpStyleChanges(new Dictionary<string, string?> { ["Seagull"] = "#9A3412" })));
+            var path = Path.Combine(outFolder, KdpBookSettings.FileName);
+            var before = File.ReadAllText(path);
+
+            var refused = Assert.Throws<KdpException>(() => KdpExporter.Export(Request(dino, outFolder, new KdpStyleChanges(new Dictionary<string, string?> { ["Izzy"] = "#9A3412" }))));
+
+            Assert.Contains("already another speaker's colour", refused.Message, StringComparison.Ordinal);
+            Assert.Equal(before, File.ReadAllText(path));
         }
         finally
         {

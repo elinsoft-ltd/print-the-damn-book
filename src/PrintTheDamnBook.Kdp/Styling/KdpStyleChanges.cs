@@ -39,16 +39,24 @@ public sealed record KdpStyleChanges(IReadOnlyDictionary<string, string?>? Speak
 
     private KdpBookSettings ApplySpeakers(KdpBookSettings settings, IReadOnlyList<string> cast)
     {
-        foreach (var (name, color) in Speakers ?? new Dictionary<string, string?>())
+        var changes = Speakers ?? new Dictionary<string, string?>();
+        // Colours already saved for speakers this run does not change count as taken, so a saved colour is never given to a second speaker.
+        var chosen = settings.Styles.SpeakerColours.Where(s => !changes.ContainsKey(s.Key)).Select(s => s.Value).ToList();
+        foreach (var (name, color) in changes)
         {
             if (color is not null)
             {
                 EnsureInCast("--speaker", name, cast);
             }
 
-            if (color is not null && SpeakerColourRules.Check(color, [], []) is { } why)
+            if (color is not null && SpeakerColourRules.Check(color, [], chosen, againstTriplets: !SpeakerColourRules.IsOwnerColour(color)) is { } why)
             {
                 throw new KdpException($"--speaker {name}={color} is refused: {why}");
+            }
+
+            if (color is not null)
+            {
+                chosen.Add(color);
             }
 
             settings = settings.WithSpeaker(name, color);

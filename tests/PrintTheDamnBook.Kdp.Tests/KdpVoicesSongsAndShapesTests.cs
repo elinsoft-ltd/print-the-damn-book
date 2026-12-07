@@ -51,9 +51,9 @@ public class KdpVoicesSongsAndShapesTests
 
         var letters = Letters(result, 0);
         var word = result.Stories[0].Styled!.Paragraphs[0].Runs.First(r => r.Text.Contains("look", StringComparison.Ordinal));
-        Assert.Equal("#1F4FA0", word.Look.Color);
-        Assert.Contains(letters, l => l.Value == "l" && IsNear(Rgb(l), "#1F4FA0"));
-        Assert.Contains(letters, l => l.Value == "A" && IsNear(Rgb(l), "#0E6B78"));
+        Assert.Equal("#9A3412", word.Look.Color);
+        Assert.Contains(letters, l => l.Value == "l" && IsNear(Rgb(l), "#9A3412"));
+        Assert.Contains(letters, l => l.Value == "A" && IsNear(Rgb(l), "#047857"));
         Assert.Contains(letters, l => l.Value == "s" && IsNear(Rgb(l), "#2B2540"));
     }
 
@@ -79,7 +79,7 @@ public class KdpVoicesSongsAndShapesTests
 
         Assert.True(result.Style!.RejectedSpeakers.ContainsKey("Seagull"));
         Assert.Contains(result.Warnings, w => w.Contains("saved colour of Seagull is refused", StringComparison.Ordinal));
-        Assert.Equal("#1F4FA0", result.Style.SpeakerColours["Seagull"]);
+        Assert.Equal("#9A3412", result.Style.SpeakerColours["Seagull"]);
     }
 
     [Fact]

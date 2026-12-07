@@ -63,8 +63,9 @@ public static class KdpStyleSheetWriter
             return;
         }
 
-        text.AppendLine("Most lines first. Answer one line each: `<name> = #RRGGBB — reason`. A colour must be a dark shade (4.5:1 on white and on every tint below), not red, clearly different from the other speakers and from the three triplet colours "
-            + string.Join(", ", StyleSpec.TripletColors) + ".");
+        text.AppendLine("Most lines first. Answer one line each: `<name> = #RRGGBB — reason`. The colour must be one of the owner's seven, **only these** (the tool refuses any other): "
+            + string.Join(", ", SpeakerPalette.Owner.Zip(SpeakerPalette.OwnerNames, (hex, colourName) => $"{colourName} `{hex}`"))
+            + ". Every speaker gets a different one. The seven are the owner's pick and are exempt from the red and distance rules; only contrast on white and on the tints below is checked. With more than seven speakers, leave the rest out: the tool generates their colour.");
         text.AppendLine();
         text.AppendLine("| Speaker | Lines | Story pages | Colour now |");
         text.AppendLine("| --- | --- | --- | --- |");

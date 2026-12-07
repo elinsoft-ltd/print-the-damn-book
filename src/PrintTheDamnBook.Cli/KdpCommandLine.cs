@@ -30,7 +30,7 @@ public static class KdpCommandLine
     public const string ClearValue = "clear";
     public const string DefaultLanguage = "en";
 
-    public const string Usage = "Usage: print-the-damn-book kdp <book.dino> [--language en] [--offset <page|front|back>=<pixels> ...] [--text <front|back>=<left>,<top>,<width>,<height>,<text #RRGGBB>,<shadow #RRGGBB> ...] [--dino-text back=[<left>,<top>,<width>,<height>,]<text #RRGGBB>,<shadow #RRGGBB>] [--author-text front=<left>,<top>,<width>,<height>] [--other-books <folder of .dino files> [--books-out <folder holding each book's output folder>]] [--speaker \"<cast name>=<#RRGGBB>\" ...] [--main-character \"<cast name>[=<reason>]\"] [--title-picture <page>=<centre x>,<centre y>,<diameter>] [--previews] [--crop-sheet] [--style-sheet] --out <folder>   (--style-sheet writes styles/speakers.md (each speaker with its lines, pages and colour, the page tints) and the crop/<key>.png copies for the style agent; --speaker \"<name>=clear\", --main-character clear and --title-picture clear remove a style choice; --speaker sets the colour of a cast member's quotes (dark enough on white and on the page tints, not red, unlike the other speakers' colours and the triplet colours), --title-picture the round title picture: its centre as fractions 0 to 1 of the picture's width and height, its diameter as a fraction of the picture's shorter side; --offset <key>=0 clears a picture's saved offset; --text sets the box of the cover words as fractions 0 to 1 of the trim panel and their colours, --text <key>=clear and --dino-text back=clear remove the choice; --author-text front=<box> sets the box of the front cover's author line (gold, fixed colours; front=clear removes it, the bottom band is then used); --dino-text with a box places the QR code and Dino line there, without one it sets the colours only; --other-books puts up to 15 of the other books' covers on the last page, their saved choices read from <books-out>/*/kdp.json (default: the parent of --out); --previews also writes contact-sheet.png and small page PNGs; --crop-sheet writes crop/sheet.png and crop/<key>.png, every picture whole with its kept window outlined, for the crop agent)";
+    public const string Usage = "Usage: print-the-damn-book kdp <book.dino> [--language en] [--offset <page|front|back>=<pixels> ...] [--text <front|back>=<left>,<top>,<width>,<height>,<text #RRGGBB>,<shadow #RRGGBB> ...] [--dino-text back=[<left>,<top>,<width>,<height>,]<text #RRGGBB>,<shadow #RRGGBB>] [--author-text front=<left>,<top>,<width>,<height>] [--other-books <folder of .dino files> [--books-out <folder holding each book's output folder>]] [--speaker \"<cast name>=<#RRGGBB>\" ...] [--main-character \"<cast name>[=<reason>]\"] [--title-picture <page>=<centre x>,<centre y>,<diameter>] [--previews] [--crop-sheet] [--style-sheet] --out <folder>   (--style-sheet writes styles/speakers.md (each speaker with its lines, pages and colour, the page tints) and the crop/<key>.png copies for the style agent; --speaker \"<name>=clear\", --main-character clear and --title-picture clear remove a style choice; --speaker sets the colour of a cast member's quotes (only one of the owner's seven: Cinnamon #9A3412, Emerald #047857, Cyan #0E7490, Orchid #9333EA, Berry pink #BE185D, Magenta #A21CAF, Royal blue #1D4ED8; any other colour is refused), --title-picture the round title picture: its centre as fractions 0 to 1 of the picture's width and height, its diameter as a fraction of the picture's shorter side; --offset <key>=0 clears a picture's saved offset; --text sets the box of the cover words as fractions 0 to 1 of the trim panel and their colours, --text <key>=clear and --dino-text back=clear remove the choice; --author-text front=<box> sets the box of the front cover's author line (gold, fixed colours; front=clear removes it, the bottom band is then used); --dino-text with a box places the QR code and Dino line there, without one it sets the colours only; --other-books puts up to 15 of the other books' covers on the last page, their saved choices read from <books-out>/*/kdp.json (default: the parent of --out); --previews also writes contact-sheet.png and small page PNGs; --crop-sheet writes crop/sheet.png and crop/<key>.png, every picture whole with its kept window outlined, for the crop agent)";
 
     private const int TextParts = 6;
     private const int DinoColorParts = 2;
@@ -158,7 +158,7 @@ public static class KdpCommandLine
         return changes.IsEmpty ? null : changes;
     }
 
-    /// <summary><c>Seagull=#1F4FA0</c> or <c>Seagull=clear</c>: a cast name and its colour (null when clearing). A colour that fails the rules checkable without the book is refused with the reason.</summary>
+    /// <summary><c>Seagull=#1F4FA0</c> or <c>Seagull=clear</c>: a cast name and its colour (null when clearing). A colour that is not one of the owner's seven (<c>#1F4FA0</c>, say) is refused with the reason.</summary>
     private static bool TryParseSpeaker(string text, out string? name, out string? color, out string? error)
     {
         name = null;
@@ -178,7 +178,10 @@ public static class KdpCommandLine
             return true;
         }
 
-        error = SpeakerColourRules.Check(value, [], []);
+        error = !KdpHexColor.TryNormalize(value, out _) || SpeakerColourRules.IsOwnerColour(value)
+            ? SpeakerColourRules.Check(value, [], [], againstTriplets: false)
+            : $"{value.Trim()} is not one of the speaker colours: {string.Join(", ", SpeakerPalette.Owner.Zip(SpeakerPalette.OwnerNames, (hex, colourName) => $"{colourName} {hex}"))}.";
+
         color = error is null && KdpHexColor.TryNormalize(value, out var hex) ? hex : null;
         return error is null;
     }
