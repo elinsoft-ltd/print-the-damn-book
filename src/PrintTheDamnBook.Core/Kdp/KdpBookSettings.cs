@@ -182,8 +182,11 @@ public sealed class KdpBookSettings
     public KdpBookSettings WithCoverText(string coverKey, KdpCoverText text)
     {
         ValidateText(coverKey, text);
-        return WithCover(coverKey, cover => cover with { Text = text with { Color = Hex(text.Color), Shadow = Hex(text.Shadow) } });
+        return WithCover(coverKey, cover => cover with { Text = text.DrawnTitle ? text : text with { Color = Hex(text.Color!), Shadow = Hex(text.Shadow!) } });
     }
+
+    /// <summary>True when the cover's saved choice is "the picture carries its own title" (Slice 51), stale or not.</summary>
+    public bool FrontTitleDrawn => CoverText(KdpPictureKeys.Front) is { DrawnTitle: true };
 
     /// <summary>A copy with the cover's text choice removed (the fallback places the words again).</summary>
     public KdpBookSettings WithoutCoverText(string coverKey)
@@ -279,13 +282,23 @@ public sealed class KdpBookSettings
 
     private static void ValidateText(string coverKey, KdpCoverText text)
     {
-        if (!text.Box.IsValid)
+        if (text.DrawnTitle)
+        {
+            if (coverKey != KdpPictureKeys.Front)
+            {
+                throw new KdpSettingsException("Only the front cover can carry its own title (--text front=drawn); the back cover's credit lines are always drawn by the tool.");
+            }
+
+            return;
+        }
+
+        if (text.Box is not { IsValid: true })
         {
             throw new KdpSettingsException($"The text box of the {coverKey} cover must lie inside the panel (fractions from 0 to 1, with a width and a height).");
         }
 
-        _ = Hex(text.Color);
-        _ = Hex(text.Shadow);
+        _ = Hex(text.Color!);
+        _ = Hex(text.Shadow!);
     }
 
     /// <summary>The cover keys that have an entry, in order.</summary>
@@ -351,7 +364,7 @@ public sealed class KdpBookSettings
     /// <summary>The text choice has a valid box and colours, and only the back has a Dino line.</summary>
     private static bool IsValidCover(string key, KdpCoverSettings cover)
     {
-        var textOk = cover.Text is null || (cover.Text.Box is { IsValid: true } && KdpHexColor.TryNormalize(cover.Text.Color, out _) && KdpHexColor.TryNormalize(cover.Text.Shadow, out _));
+        var textOk = cover.Text is null || (cover.Text.DrawnTitle ? key == KdpPictureKeys.Front : cover.Text.HasBoxAndColours);
         var dinoOk = cover.Dino is null || (key == KdpPictureKeys.Back && KdpHexColor.TryNormalize(cover.Dino.Color, out _) && KdpHexColor.TryNormalize(cover.Dino.Shadow, out _) && (cover.Dino.Box?.IsValid ?? true));
         var authorOk = cover.Author is null || (key == KdpPictureKeys.Front && cover.Author.Box is { IsValid: true });
         return textOk && dinoOk && authorOk;
@@ -361,7 +374,7 @@ public sealed class KdpBookSettings
     {
         return cover with
         {
-            Text = cover.Text is null ? null : cover.Text with { Color = Hex(cover.Text.Color), Shadow = Hex(cover.Text.Shadow) },
+            Text = cover.Text is null || cover.Text.DrawnTitle ? cover.Text : cover.Text with { Color = Hex(cover.Text.Color!), Shadow = Hex(cover.Text.Shadow!) },
             Dino = cover.Dino is null ? null : cover.Dino with { Color = Hex(cover.Dino.Color), Shadow = Hex(cover.Dino.Shadow) },
         };
     }

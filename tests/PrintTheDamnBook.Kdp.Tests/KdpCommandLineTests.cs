@@ -29,6 +29,24 @@ public class KdpCommandLineTests
     }
 
     [Fact]
+    public void Text_front_drawn_is_read_as_the_drawn_title_choice()
+    {
+        var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--text", "front=drawn"]);
+
+        Assert.Null(parsed.Error);
+        Assert.Equal(KdpCoverText.Drawn(), parsed.Request!.CoverText!["front"]);
+    }
+
+    [Fact]
+    public void Text_back_drawn_fails_with_the_reason()
+    {
+        var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--text", "back=drawn"]);
+
+        Assert.Null(parsed.Request);
+        Assert.Contains("only the front", parsed.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Clear_removes_a_text_choice_and_the_dino_colours()
     {
         var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--text", "front=clear", "--dino-text", "back=clear"]);

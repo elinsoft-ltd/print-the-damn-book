@@ -199,8 +199,8 @@ public class KdpCoverRedesignTests
         var page = pdf.GetPage(1);
         var frontTrim = KdpCoverSize.FrontTrim(24, ReadingDirection.LeftToRight);
         var backTrim = KdpCoverSize.BackTrim(24, ReadingDirection.LeftToRight);
-        AssertWordsIn(page, "Freddy", KdpTextBoxMaths.Resolve(front.Box, frontTrim, null)!.Value, KdpCoverWording.GoldColor); // Slice 48: the saved front colour is ignored, the title is gold
-        AssertWordsIn(page, "Author", KdpTextBoxMaths.Resolve(back.Box, backTrim, result.Barcode, KdpTextBoxMaths.QrStrip(backTrim))!.Value, "#00FF00");
+        AssertWordsIn(page, "Freddy", KdpTextBoxMaths.Resolve(front.Box!, frontTrim, null)!.Value, KdpCoverWording.GoldColor); // Slice 48: the saved front colour is ignored, the title is gold
+        AssertWordsIn(page, "Author", KdpTextBoxMaths.Resolve(back.Box!, backTrim, result.Barcode, KdpTextBoxMaths.QrStrip(backTrim))!.Value, "#00FF00");
         var dino = page.GetWords().First(w => w.Text == "Listen");
         Assert.All(dino.Letters, letter => Assert.True(InColour(letter, "#0000FF"), $"{letter.Value} is not blue"));
     }
@@ -576,7 +576,7 @@ public class KdpCoverRedesignTests
 
         Assert.DoesNotContain(result.Warnings, w => w.Contains("another crop", StringComparison.Ordinal));
         using var pdf = PdfDocument.Open(result.Pdf);
-        AssertWordsIn(pdf.GetPage(1), "Freddy", KdpTextBoxMaths.Resolve(box.Box, KdpCoverSize.FrontTrim(24, ReadingDirection.LeftToRight), null)!.Value, KdpCoverWording.GoldColor);
+        AssertWordsIn(pdf.GetPage(1), "Freddy", KdpTextBoxMaths.Resolve(box.Box!, KdpCoverSize.FrontTrim(24, ReadingDirection.LeftToRight), null)!.Value, KdpCoverWording.GoldColor);
     }
 
     [Fact]

@@ -31,13 +31,23 @@ public sealed record KdpTextColors(
 /// stale (see <see cref="KdpBookSettings.CoverTextStale"/>). Null (an entry written before the field existed) counts as made for the saved offset.
 /// </summary>
 public sealed record KdpCoverText(
-    [property: JsonPropertyName("box"), JsonRequired] KdpTextBox Box,
-    [property: JsonPropertyName("color"), JsonRequired] string Color,
-    [property: JsonPropertyName("shadow"), JsonRequired] string Shadow,
-    [property: JsonPropertyName("forOffsetPx"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? ForOffsetPx = null)
+    [property: JsonPropertyName("box"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] KdpTextBox? Box,
+    [property: JsonPropertyName("color"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Color,
+    [property: JsonPropertyName("shadow"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Shadow,
+    [property: JsonPropertyName("forOffsetPx"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? ForOffsetPx = null,
+    [property: JsonPropertyName("drawnTitle"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool DrawnTitle = false)
 {
+    /// <summary>Slice 51: the front picture carries its own title, so the front draws none; a choice with no box or colours, tied to a crop like any other.</summary>
+    public static KdpCoverText Drawn(int? forOffsetPx = null) => new(null, null, null, forOffsetPx, true);
+
+    /// <summary>A box and two colours (everything but a drawn title has them; the settings check it).</summary>
     [JsonIgnore]
-    public KdpTextColors Colors => new(Color, Shadow);
+    public bool HasBoxAndColours => Box is { IsValid: true } && KdpHexColor.TryNormalize(Color, out _) && KdpHexColor.TryNormalize(Shadow, out _);
+
+    [JsonIgnore]
+    public KdpTextColors Colors => DrawnTitle || Color is null || Shadow is null
+        ? throw new InvalidOperationException("A drawn-title choice has no colours: the front draws no title (check DrawnTitle first).")
+        : new(Color, Shadow);
 }
 
 /// <summary>
