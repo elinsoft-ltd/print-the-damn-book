@@ -137,6 +137,44 @@ public class KdpGoldFrontCoverTests
         Assert.True(result.Fonts.AllEmbedded);
     }
 
+    [Fact]
+    public void A_drawn_title_leaves_the_author_line_once_and_no_title_text_and_says_so_in_the_report_facts()
+    {
+        var settings = KdpBookSettings.Empty.WithCoverText(KdpPictureKeys.Front, KdpCoverText.Drawn());
+
+        var result = KdpCover.Build(Input(settings: settings));
+
+        using var pdf = PdfDocument.Open(result.Pdf);
+        var text = string.Join(' ', pdf.GetPage(1).GetWords().Select(w => w.Text));
+        Assert.Equal(0, Count(text, "Freddy"));
+        Assert.Equal(1, Count(text, "AUTHOR"));
+        Assert.Contains("Front title: drawn in the picture (owner's choice)", result.Facts!);
+        Assert.Contains(result.Facts!, f => f.StartsWith("Front author line: ANN AUTHOR", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_drawn_title_for_another_crop_still_draws_no_title_and_warns_to_look_at_the_window()
+    {
+        var settings = KdpBookSettings.Empty.WithCoverOffset(KdpPictureKeys.Front, 80).WithCoverText(KdpPictureKeys.Front, KdpCoverText.Drawn(40));
+
+        var result = KdpCover.Build(Input(settings: settings));
+
+        using var pdf = PdfDocument.Open(result.Pdf);
+        var text = string.Join(' ', pdf.GetPage(1).GetWords().Select(w => w.Text));
+        Assert.Equal(0, Count(text, "Freddy"));
+        Assert.Contains(result.Warnings, w => w.Contains("drawn-title choice", StringComparison.Ordinal) && w.Contains("crop offset 40 px", StringComparison.Ordinal) && w.Contains("now uses 80 px", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_drawn_title_with_no_saved_author_box_warns_that_the_author_line_is_unchecked_against_the_banner()
+    {
+        var settings = KdpBookSettings.Empty.WithCoverText(KdpPictureKeys.Front, KdpCoverText.Drawn());
+
+        var result = KdpCover.Build(Input(settings: settings));
+
+        Assert.Contains(result.Warnings, w => w.Contains("unchecked against the drawn banner", StringComparison.Ordinal) && w.Contains("author box", StringComparison.Ordinal));
+    }
+
     private static readonly (int R, int G, int B) GoldRgb = (0xF2, 0xC9, 0x4C);
 
     private static (int R, int G, int B) Rgb(IColor color)

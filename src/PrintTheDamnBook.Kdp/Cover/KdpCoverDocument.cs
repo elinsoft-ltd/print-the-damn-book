@@ -170,10 +170,18 @@ internal static class KdpCoverDocument
     /// <summary>
     /// The title and the author line on the front (Slice 37, 47). Both are gold (<see cref="KdpCoverWording.GoldColor"/>) with the soft shadow beneath; the title goes in the box the crop agent chose,
     /// with none (or none usable) in the calmest band of the front picture, in Cinzel Decorative Bold (the story font for a title Cinzel cannot set); the author line goes in its own box.
+    /// With a drawn title (Slice 51) no title is drawn, only the author line (its box is the crop agent's, kept clear of the drawn banner; the fallback band otherwise), and the report says so.
     /// </summary>
     private static void FrontWords(LayersDescriptor layers, KdpCoverDrawing drawing)
     {
         var rtl = drawing.Direction == ReadingDirection.RightToLeft;
+        if (drawing.FrontText is { DrawnTitle: true })
+        {
+            Fact(drawing, DrawnTitleFact);
+            FrontAuthor(layers, drawing, null, KdpCoverWording.DefaultFrontShadow, rtl);
+            return;
+        }
+
         var family = KdpCoverWording.TitleFontFor(drawing.Title);
         var bold = family == KdpCoverWording.TitleFont;
         if (!bold)
@@ -187,7 +195,7 @@ internal static class KdpCoverDocument
     }
 
     /// <summary>The author line of the front in gold under the title's shadow colour, in its own box (Slice 48); left out, with a warning, when it fits nowhere.</summary>
-    private static void FrontAuthor(LayersDescriptor layers, KdpCoverDrawing drawing, RectD titleBox, string? shadow, bool rtl)
+    private static void FrontAuthor(LayersDescriptor layers, KdpCoverDrawing drawing, RectD? titleBox, string? shadow, bool rtl)
     {
         if (drawing.AuthorLine is not { } line || PlaceAuthor(drawing, line, titleBox, rtl) is not { } placed)
         {
@@ -205,7 +213,7 @@ internal static class KdpCoverDocument
     }
 
     /// <summary>The author line's box and size: the crop agent's box when usable (valid, inside the safe margin, clear of the title, the line fits it on one line), else the bottom band (Slice 48); null, with a warning, when the line fits at no size.</summary>
-    private static AuthorPlacement? PlaceAuthor(KdpCoverDrawing drawing, string line, RectD titleBox, bool rtl)
+    private static AuthorPlacement? PlaceAuthor(KdpCoverDrawing drawing, string line, RectD? titleBox, bool rtl)
     {
         var family = KdpCoverWording.AuthorFontFor(line);
         var spacing = family == KdpCoverWording.AuthorFont ? KdpCoverWording.AuthorLetterSpacingEm : 0;
@@ -218,8 +226,13 @@ internal static class KdpCoverDocument
         if (placed is null)
         {
             var trim = KdpCoverSize.FrontTrim(drawing.PageCount, drawing.Direction);
-            var (box, clear) = KdpTextBoxMaths.AuthorFallbackBoxClearOf(trim, titleBox);
+            var (box, clear) = titleBox is { } title ? KdpTextBoxMaths.AuthorFallbackBoxClearOf(trim, title) : (KdpTextBoxMaths.AuthorFallbackBox(trim), true);
             placed = ChooseAuthorPt(line, family, spacing, box, rtl) is { } pt ? new AuthorPlacement(box, pt, family, spacing, false) : null;
+            if (placed is not null && titleBox is null && drawing.FrontText is { DrawnTitle: true })
+            {
+                Note(drawing, "cover: the front title is drawn in the picture and no usable author box is saved, so the author line went to the bottom band unchecked against the drawn banner; choose an author box with the crop agent (--author-text front=...)");
+            }
+
             if (placed is not null && !clear)
             {
                 Note(drawing, "cover: the title meets the author line in the bottom band of the front cover and no top band is clear either; decide the title and author boxes again (--text front=..., --author-text front=...)");
@@ -238,7 +251,7 @@ internal static class KdpCoverDocument
         return placed;
     }
 
-    private static AuthorPlacement? ChosenAuthor(KdpCoverDrawing drawing, string line, string family, double spacing, RectD titleBox, bool rtl)
+    private static AuthorPlacement? ChosenAuthor(KdpCoverDrawing drawing, string line, string family, double spacing, RectD? titleBox, bool rtl)
     {
         if (drawing.AuthorBox is not { } choice)
         {
@@ -268,6 +281,9 @@ internal static class KdpCoverDocument
         return chosen.Fits ? chosen.Pt : null;
     }
 
+    /// <summary>The check report's line when the front picture carries its own title (Slice 51).</summary>
+    internal const string DrawnTitleFact = "Front title: drawn in the picture (owner's choice)";
+
     /// <summary>Records a fact for the check report once (a cover drawn twice must not repeat it).</summary>
     private static void Fact(KdpCoverDrawing drawing, string message)
     {
@@ -279,13 +295,13 @@ internal static class KdpCoverDocument
 
     private static (RectD Box, double Pt, Look Look)? ChosenFront(KdpCoverDrawing drawing, bool rtl, string family)
     {
-        if (drawing.FrontText is not { } choice)
+        if (drawing.FrontText is not { Box: not null } choice)
         {
             return null;
         }
 
         var trim = KdpCoverSize.FrontTrim(drawing.PageCount, drawing.Direction);
-        if (KdpTextBoxMaths.Resolve(choice.Box, trim, null, null, KdpCoverSize.FrontPanel(drawing.PageCount, drawing.Direction)) is not { } box)
+        if (KdpTextBoxMaths.Resolve(choice.Box!, trim, null, null, KdpCoverSize.FrontPanel(drawing.PageCount, drawing.Direction)) is not { } box)
         {
             Note(drawing, UnusableBox(KdpPictureKeys.Front));
             return null;
@@ -500,14 +516,14 @@ internal static class KdpCoverDocument
 
     private static (RectD Box, double Pt, Look Look)? ChosenBack(KdpCoverDrawing drawing, RectD trim, IReadOnlyList<string> lines, bool rtl, bool clearStrip, ICollection<string> notes)
     {
-        if (drawing.BackText is not { } choice)
+        if (drawing.BackText is not { Box: not null, DrawnTitle: false } choice)
         {
             return null;
         }
 
         var barcode = KdpCoverSize.Barcode(drawing.PageCount, drawing.Direction);
         var strip = clearStrip ? KdpTextBoxMaths.QrStrip(trim) : (RectD?)null;
-        if (KdpTextBoxMaths.Resolve(choice.Box, trim, barcode, strip, KdpCoverSize.BackPanel(drawing.PageCount, drawing.Direction)) is not { } box)
+        if (KdpTextBoxMaths.Resolve(choice.Box!, trim, barcode, strip, KdpCoverSize.BackPanel(drawing.PageCount, drawing.Direction)) is not { } box)
         {
             notes.Add(UnusableBox(KdpPictureKeys.Back));
             return null;
@@ -519,7 +535,7 @@ internal static class KdpCoverDocument
             return null;
         }
 
-        return (box, pt, new Look(choice.Color, choice.Shadow));
+        return (box, pt, new Look(choice.Color!, choice.Shadow));
     }
 
     /// <summary>Slice 36's rule: the top of the back, white letters with a dark shadow (ink with a white one on a pale band).</summary>

@@ -94,7 +94,7 @@ public static class KdpCover
             back,
             input.PageCount,
             input.Direction,
-            settings.UsableCoverText(KdpPictureKeys.Front),
+            settings.FrontTitleDrawn ? settings.CoverText(KdpPictureKeys.Front) : settings.UsableCoverText(KdpPictureKeys.Front),
             back is null ? null : settings.UsableCoverText(KdpPictureKeys.Back),
             settings.DinoColors,
             warnings,
@@ -117,7 +117,12 @@ public static class KdpCover
     {
         foreach (var key in hasBack ? new[] { KdpPictureKeys.Front, KdpPictureKeys.Back } : [KdpPictureKeys.Front])
         {
-            if (settings.CoverTextStale(key))
+            if (settings.CoverTextStale(key) && key == KdpPictureKeys.Front && settings.FrontTitleDrawn)
+            {
+                var saved = settings.CoverText(key)?.ForOffsetPx;
+                warnings.Add($"cover: the drawn-title choice saved for the front cover was made for crop offset {saved} px, the front now uses {settings.CoverOffsetFor(key)} px; still no title is drawn (a doubled or missing title both look wrong), so look at the front window: the title drawn in the picture may be cut, and it was not checked for this crop. Decide it again with --text front=drawn.");
+            }
+            else if (settings.CoverTextStale(key))
             {
                 warnings.Add($"cover: the text choice saved for the {key} cover was made for another crop of its picture, so the fallback placement is used; decide the {key} words again with --text.");
             }
