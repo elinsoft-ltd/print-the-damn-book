@@ -38,3 +38,4 @@ Slices 7 to 11 merged 2026-10-22. Slices 14-16 merged 2026-10-26/27. Slices 17, 
 | 46 | Amazon KDP: styled story text (R1-R10) and redesigned front and back pages, every book | built (X Marks, English accepted by the owner 2026-11-25) | #105 | | [46](../slices/46-kdp-styled-story-text.md) |
 | 45 | Amazon KDP: the Dino block sits right under the credits on the back cover, and no white barcode box | built (code on main in d132516; owner's look at the X Marks pilot cover still open) | | | [45](../slices/45-kdp-back-cover-gap.md) |
 | 48 | Amazon KDP: a gold storybook title and the author's name on the front cover | built | #114 | | [48](../slices/48-kdp-gold-front-cover.md) |
+| 52 | Amazon KDP: a tracked per-book QR code (go.elinsoft books link), the elinsoft.co.uk/dino address and the paperback's own month | built (Happy Birthday Seagull en rebuilt 2026-12-09) | #122 | | [52](../slices/52-kdp-tracked-qr-and-edition-month.md) |
