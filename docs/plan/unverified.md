@@ -29,11 +29,9 @@ Every open "Not yet verified" check, one block per slice, newest first. Remove a
 
 - [session] With the owner signed in to KDP: `login`, then `status`, then `capture` saves the bookshelf and the page HTML and screenshots; the page maps are rewritten from them and marked `confirmed: true`.
 - [session] After the maps are confirmed: `draft freddy-and-the-slipper en` makes a draft, and a second `status` shows it as a draft; the summary lists every field and the draft's page shows the same values.
-- [owner] Presses Publish on the Freddy draft when they want it live (the robot never does).
 
 ### Slice 36: Amazon KDP: an agent picks every crop, cover without white boxes, tinted text pages ([slice](slices/36-kdp-crop-agent-and-cover.md))
 
-- [owner] The owner looks at the Freddy cover and text spreads (H, rebuilt in `D:\print-the-damn-book-worktrees\s36\tmp\freddy-final`) and says whether they look right; the first cover was rejected on 2026-11-20.
 - [owner] A printed proof of the cover and interior.
 
 ### Slice 35: Amazon KDP follow-ups ([slice](slices/35-kdp-followups.md))
@@ -46,22 +44,12 @@ Every open "Not yet verified" check, one block per slice, newest first. Remove a
 
 ### Slice 29: Amazon KDP: cover PDF ([slice](slices/29-kdp-cover-pdf.md))
 
-- [owner] **You:** upload Freddy's cover with the interior (the owner rejected the first Freddy cover on 2026-11-20; the upload now waits only on the owner; the rebuilt `interior.pdf` and `cover.pdf` for all 16 books are in `D:\print-the-damn-book-worktrees\s37\tmp\books\<book>\`) | at https://kdp.amazon.com/en_US/bookshelf upload `cover.pdf` and `interior.pdf` from the `kdp` command's output, pass KDP's cover check (watch the 0.0012 in page-size rounding) and order a proof.
 - [owner] A real Farsi book's cover (no free book has Farsi text; the lion fa check was layout only).
 
 ### Slice 28: Amazon KDP: print-ready pictures ([slice](slices/28-kdp-print-ready-pictures.md))
 
 - [session] Look at the previews of the 7 pictures flagged on the 12 store books (run 2026-11-20, counts in Slice 35 item G) and of the unflagged ones scoring 2.0-2.2, to tell whether `CutLineCheck.FlagRatio` 2.5 under-flags: rerun those books with `--previews`: https://github.com/ashkansirous/print-the-damn-book/blob/main/docs/plan/slices/28-kdp-print-ready-pictures.md
 - [owner] The printed proof decides whether an AI upscaler is needed (settles the upscaler question).
-
-### Slice 31: Amazon KDP: listing pack and `kdp-listing` skill ([slice](slices/31-kdp-listing-pack.md))
-
-- [owner] **You:** paste the Freddy listing into KDP | open https://kdp.amazon.com/en_US/bookshelf, create the paperback, paste each field from https://github.com/ashkansirous/print-the-damn-book/tree/main/kdp/listings and note any field that needed rewriting.
-- [owner] **You:** pick the KDP categories and confirm the print cost | in the paperback form at https://kdp.amazon.com/en_US/bookshelf choose the real categories (the tree needs your login) and confirm the 4.20 print cost in KDP's calculator.
-
-### Slice 27: Amazon KDP interior PDF for one Dino book ([slice](slices/27-kdp-interior-pdf.md))
-
-- [owner] **You:** upload the interior PDF as a KDP paperback draft | at https://kdp.amazon.com/en_US/bookshelf upload `interior.pdf` in the paperback content step and note the previewer warnings in the slice file: https://github.com/ashkansirous/print-the-damn-book/blob/main/docs/plan/slices/27-kdp-interior-pdf.md
 
 ### Slice 23: Text that doesn't fit gets its own page, no empty lines, Dino back cover ([slice](slices/23-fit-and-back-cover.md))
 
