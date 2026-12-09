@@ -10,7 +10,8 @@ public class KdpCoverWordingAndBandTests
     public void The_dino_line_and_the_site_are_the_ones_the_owner_asked_for()
     {
         Assert.Equal("Listen to this story in Dino: Kids Books & Stories. Want to join in? Pick a character and speak their lines yourself!", KdpCoverWording.DinoLine);
-        Assert.Equal("https://dinoreader.sirous.uk/", KdpCoverWording.DinoReaderUrl);
+        Assert.Equal("elinsoft.co.uk/dino", KdpCoverWording.DinoShortAddress);
+        Assert.Equal("https://elinsoft.co.uk/dino", KdpCoverWording.DinoPageUrl);
     }
 
     [Fact]

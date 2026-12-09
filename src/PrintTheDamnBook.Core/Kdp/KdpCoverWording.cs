@@ -74,11 +74,11 @@ public static class KdpCoverWording
     /// <summary>The font of the author line: Cinzel for Latin names, else the story font (Slice 48).</summary>
     public static string AuthorFontFor(string line) => IsCinzelSafe(line) ? AuthorFont : StoryFont.For(line);
 
-    /// <summary>The page the back cover's and the last interior page's QR code opens.</summary>
-    public const string DinoReaderUrl = "https://" + DinoShortAddress + "/";
+    /// <summary>The short address printed under the QR code on the Dino page, one constant for all books (Slice 46; Slice 52, owner 2026-12-09: elinsoft.co.uk/dino).</summary>
+    public const string DinoShortAddress = "elinsoft.co.uk/dino";
 
-    /// <summary>The short address printed under the QR code on the Dino page, one constant for all books (Slice 46, owner 2026-11-25).</summary>
-    public const string DinoShortAddress = "dinoreader.sirous.uk";
+    /// <summary>The plain page of the printed address, what a QR code opens when it is given no tracked link (<see cref="KdpTrackedLink"/> is what a built book uses).</summary>
+    public const string DinoPageUrl = "https://" + DinoShortAddress;
 
     /// <summary>The line next to the QR code, on the back cover and on the last interior page (one text for both, <see cref="KdpFrontMatterWording.DinoLine"/>).</summary>
     public static string DinoLine => KdpFrontMatterWording.DinoLine;

@@ -23,9 +23,9 @@ public class KdpCoverRedesignTests
     [Fact]
     public void The_qr_code_on_the_back_cover_decodes_to_the_dino_reader_site()
     {
-        var png = KdpQrCode.Png(KdpCoverWording.DinoReaderUrl);
+        var png = KdpQrCode.Png(KdpCoverWording.DinoPageUrl);
 
-        Assert.Equal(KdpCoverWording.DinoReaderUrl, Decode(SKBitmap.Decode(png)));
+        Assert.Equal(KdpCoverWording.DinoPageUrl, Decode(SKBitmap.Decode(png)));
     }
 
     [Fact]
@@ -33,7 +33,17 @@ public class KdpCoverRedesignTests
     {
         var page = RenderedCover(Input());
 
-        Assert.Equal(KdpCoverWording.DinoReaderUrl, Decode(page));
+        Assert.Equal(KdpCoverWording.DinoPageUrl, Decode(page));
+    }
+
+    [Fact]
+    public void The_drawn_cover_holds_the_tracked_link_it_is_given()
+    {
+        const string link = "https://go.elinsoft.co.uk/books/paperback-freddyandthetest-en-2612?q=1";
+
+        var page = RenderedCover(Input() with { QrUrl = link });
+
+        Assert.Equal(link, Decode(page));
     }
 
     [Fact]
@@ -349,7 +359,7 @@ public class KdpCoverRedesignTests
         {
             var dino = SyntheticBook.WriteDino(Path.Combine(folder, "t.dino"), 3);
             var outFolder = Path.Combine(folder, "out");
-            var result = KdpExporter.Export(new KdpExportRequest(dino, "en", outFolder));
+            var result = KdpExporter.Export(new KdpExportRequest(dino, "en", outFolder, Clock: new FixedClock(new DateTimeOffset(2026, 12, 9, 0, 0, 0, TimeSpan.Zero))));
 
             using var pdf = PdfDocument.Open(result.PdfPath);
             var last = pdf.GetPage(pdf.NumberOfPages);
@@ -358,12 +368,17 @@ public class KdpCoverRedesignTests
             Assert.Contains("yourself!", text);
             var image = Assert.Single(last.GetImages());
             Assert.True(image.TryGetPng(out var png));
-            Assert.Equal(KdpCoverWording.DinoReaderUrl, Decode(SKBitmap.Decode(png)));
+            Assert.Equal("https://go.elinsoft.co.uk/books/paperback-freddyandthetest-en-2612?q=1", Decode(SKBitmap.Decode(png)));
         }
         finally
         {
             Directory.Delete(folder, recursive: true);
         }
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 
     private static int Count(string text, string word) => text.Split(word).Length - 1;
@@ -605,7 +620,7 @@ public class KdpCoverRedesignTests
         var settings = input.Settings ?? KdpBookSettings.Empty;
         var front = KdpImageDecoder.Prepare(input.FrontPicture, settings.CoverOffsetFor(KdpPictureKeys.Front), settings.HasCoverOffset(KdpPictureKeys.Front));
         var back = KdpImageDecoder.Prepare(input.BackPicture!, settings.CoverOffsetFor(KdpPictureKeys.Back), settings.HasCoverOffset(KdpPictureKeys.Back));
-        var drawing = new KdpCoverDrawing(input.Title, input.Language, input.Credits, front, back, input.PageCount, input.Direction);
+        var drawing = new KdpCoverDrawing(input.Title, input.Language, input.Credits, front, back, input.PageCount, input.Direction, QrUrl: input.QrUrl);
         var png = KdpCoverDocument.Create(drawing).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 300 }).Single();
         using var whole = SKBitmap.Decode(png);
         return LowerLeftOfTheBack(whole);

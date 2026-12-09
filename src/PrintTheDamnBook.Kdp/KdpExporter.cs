@@ -20,6 +20,7 @@ namespace PrintTheDamnBook.Kdp;
 /// <param name="AuthorText">The crop agent's box for the front cover's author line (<c>--author-text front=...</c>, Slice 48), saved to <c>kdp.json</c>; a change with a null box clears it; null when not given.</param>
 /// <param name="OtherBooksFolder">The folder of <c>.dino</c> files whose other books are shown on the last page (<c>--other-books</c>, Slice 41); null leaves the last page as it was.</param>
 /// <param name="BooksOutRoot">The folder that holds each book's output folder, where their <c>kdp.json</c> files are (<c>--books-out</c>); null means the parent of the output folder.</param>
+/// <param name="Clock">The clock that gives the paperback's month (Slice 52); null means the system clock. The month is the one the files are built in (UTC).</param>
 /// <param name="Styles">The per-book style choices of this run (<c>--speaker</c>, <c>--main-character</c>, <c>--title-picture</c>), saved to <c>kdp.json</c> <c>styles</c>; null when none were given (Slice 46).</param>
 public sealed record KdpExportRequest(
     string DinoPath,
@@ -35,7 +36,8 @@ public sealed record KdpExportRequest(
     string? BooksOutRoot = null,
     KdpStyleChanges? Styles = null,
     bool StyleSheet = false,
-    KdpAuthorTextChange? AuthorText = null);
+    KdpAuthorTextChange? AuthorText = null,
+    TimeProvider? Clock = null);
 
 /// <summary>An <c>--author-text front=...</c> request (Slice 48): the box of the front cover's author line to save, or null to clear it.</summary>
 public sealed record KdpAuthorTextChange(KdpTextBox? Box);
@@ -63,18 +65,20 @@ public static class KdpExporter
     /// <summary>The export with the style-sheet writer given, so a test can make that side output fail in a way no file system gives.</summary>
     internal static KdpExportResult Export(KdpExportRequest request, Func<string, KdpBookInput, KdpInteriorResult, string> writeStyleSheet)
     {
-        var book = ReadBook(request.DinoPath);
+        var month = BuildMonth(request);
+        var book = KdpEdition.WithMonth(ReadBook(request.DinoPath), month);
         var language = ChooseLanguage(book, request.Language);
+        var edition = new Edition(month, KdpTrackedLink.For(book.In(book.Title, language.Code), book.Id, language.Code, month));
         var all = ReadPictures(request.DinoPath, book);
         var pictures = all.Pages;
         Directory.CreateDirectory(request.OutFolder);
         var storyPages = Math.Min(book.Pages.Count, pictures.Count);
         var settings = MergeOffsets(request, book, language, storyPages, all);
         var others = LoadOtherBooks(request, book, language);
-        var input = BookInput(book, language, pictures, settings, others);
+        var input = BookInput(book, language, pictures, settings, others, edition);
         var built = Build(input);
         EnsureRequestedSpeakersAccepted(request, built);
-        var (cover, coverError) = TryBuildCover(book, language, all, built.Plan.PageCount, settings);
+        var (cover, coverError) = TryBuildCover(book, language, all, built.Plan.PageCount, settings, edition);
         var coverPath = Path.Combine(request.OutFolder, CoverName);
         var warnings = new List<string>([.. BookWarnings(book, language), .. StaleOffsetWarnings(settings, storyPages, all.Back is not null), .. built.Warnings, .. cover?.Warnings ?? [], .. UnsavedCoverOffsetWarnings(request, cover), .. others?.Warnings ?? [], .. UnusedSpeakerWarnings(request, built)]);
         var pdfPath = Path.Combine(request.OutFolder, PdfName);
@@ -105,7 +109,7 @@ public static class KdpExporter
 
         var toSave = OffsetsToSave(request, book, language, built.Pictures, cover);
         var pdfs = cover is null ? [(pdfPath, result.Pdf)] : new[] { (pdfPath, result.Pdf), (coverPath, cover.Pdf) };
-        var older = WriteAll(pdfs, reportPath, cover is null ? coverPath : null, stale => KdpCheckReport.Build(input.Title, language.Code, result, cover, coverError, stale));
+        var older = WriteAll(pdfs, reportPath, cover is null ? coverPath : null, stale => KdpCheckReport.Build(input.Title, language.Code, result, cover, coverError, stale, edition.QrUrl, edition.Month, book.BackCover?.Credits is not null));
         SaveOffsets(request, toSave);
         return new KdpExportResult(pdfPath, reportPath, result.Plan.PageCount, result.Warnings, cover is null ? string.Empty : coverPath, coverError, KdpCheckReport.StaleText(older), sheet, previewError, cropSheet, cropSheetError, others?.Tiles.Select(t => t.Title).ToList(), result.Errors, styleSheet, styleSheetError);
     }
@@ -127,18 +131,24 @@ public static class KdpExporter
         }
     }
 
-    private static KdpBookInput BookInput(DinoBook book, DinoLanguage language, List<byte[]> pictures, KdpBookSettings settings, KdpOtherBooksResult? others)
+    /// <summary>The paperback's own month (Slice 52: the month the files are built, UTC) and the tracked link both QR codes open.</summary>
+    private sealed record Edition(DateOnly Month, string QrUrl);
+
+    private static DateOnly BuildMonth(KdpExportRequest request) => DateOnly.FromDateTime((request.Clock ?? TimeProvider.System).GetUtcNow().UtcDateTime);
+
+    private static KdpBookInput BookInput(DinoBook book, DinoLanguage language, List<byte[]> pictures, KdpBookSettings settings, KdpOtherBooksResult? others, Edition edition)
     {
         return new KdpBookInput(
             book.In(book.Title, language.Code),
             language.Code,
             book.BackCover?.Credits,
-            DateTime.UtcNow.Year,
+            edition.Month.Year,
             book.Pages.Select(p => StoryLines.Clean(book.In(p.Text, language.Code))).ToList(),
             pictures,
             settings,
             others?.Tiles.Select(t => t.Jpeg).ToList(),
-            book.CastIn(language.Code));
+            book.CastIn(language.Code),
+            edition.QrUrl);
     }
 
     /// <summary>
@@ -260,11 +270,11 @@ public static class KdpExporter
     /// interior and the report. The filter is broad on purpose, because decoders, SkiaSharp and QuestPDF throw many unrelated types; only process-fatal
     /// exceptions and cancellation propagate.
     /// </summary>
-    private static (KdpCoverResult? Cover, string? Error) TryBuildCover(DinoBook book, DinoLanguage language, BookPictures all, int pageCount, KdpBookSettings settings)
+    private static (KdpCoverResult? Cover, string? Error) TryBuildCover(DinoBook book, DinoLanguage language, BookPictures all, int pageCount, KdpBookSettings settings, Edition edition)
     {
         try
         {
-            return (BuildCover(book, language, all, pageCount, settings), null);
+            return (BuildCover(book, language, all, pageCount, settings, edition), null);
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or AccessViolationException or OperationCanceledException))
         {
@@ -292,11 +302,11 @@ public static class KdpExporter
     }
 
     /// <summary>The cover: the book's cover picture on the front (its first story picture when it has none, with a warning) and its back cover picture and credits behind.</summary>
-    private static KdpCoverResult BuildCover(DinoBook book, DinoLanguage language, BookPictures all, int pageCount, KdpBookSettings settings)
+    private static KdpCoverResult BuildCover(DinoBook book, DinoLanguage language, BookPictures all, int pageCount, KdpBookSettings settings, Edition edition)
     {
         var front = all.Cover ?? (all.Pages.Count > 0 ? all.Pages[0] : throw new KdpException("The book has no pictures, so there is nothing to put on the cover."));
         var direction = TextDirection.ForLanguage(language.Code);
-        var input = new KdpCoverInput(book.In(book.Title, language.Code), language.Code, book.BackCover?.Credits, front, all.Back, pageCount, direction, settings);
+        var input = new KdpCoverInput(book.In(book.Title, language.Code), language.Code, book.BackCover?.Credits, front, all.Back, pageCount, direction, settings, edition.QrUrl);
         try
         {
             var result = KdpCover.Build(input);

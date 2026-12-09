@@ -17,4 +17,5 @@ internal sealed record KdpFrontPages(
     Rgb? TitleTint,
     Rgb? EndTint,
     string EndColor,
-    IReadOnlyList<KdpSpeakerName> Speakers);
+    IReadOnlyList<KdpSpeakerName> Speakers,
+    string? QrUrl = null);

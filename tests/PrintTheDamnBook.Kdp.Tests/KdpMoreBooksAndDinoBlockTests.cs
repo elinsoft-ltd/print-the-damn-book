@@ -234,7 +234,7 @@ public class KdpMoreBooksAndDinoBlockTests
         using var pdf = PdfDocument.Open(result.Pdf);
         var qr = Assert.Single(pdf.GetPage(result.Plan.PageCount).GetImages());
         Assert.Equal(KdpMatterSpec.QrPt, qr.BoundingBox.Width, 2);
-        Assert.Equal(KdpCoverWording.DinoReaderUrl, DecodeQr(qr));
+        Assert.Equal(KdpCoverWording.DinoPageUrl, DecodeQr(qr));
     }
 
     [Fact]
