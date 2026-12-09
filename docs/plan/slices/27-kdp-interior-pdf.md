@@ -211,4 +211,4 @@ Kindle (32); other languages and right-to-left (33); release artifacts for the c
 #### Not yet verified
 
 - `[owner]` A Freddy and the Slipper `.dino` from the owner's own copy (paid store book, download refused), then build its interior with the command.
-- `[owner]` Upload the interior PDF as a KDP paperback draft at https://kdp.amazon.com/en_US/bookshelf and record the previewer warnings.
+- Done (read on the KDP bookshelf 2026-12-09): Freddy and the Slipper paperback is Live (submitted 2026-11-30, 10.99 USD, ASIN B0HTBXKHKV), as are Love from Seagull Island and X Marks the Treasure! (submitted 2026-11-29); Happy Birthday Seagull's paperback is a Draft (last changed 2026-12-07). The previewer warnings were not recorded and can no longer be read. The owner's printed proof is still open (Slice 36's line in `unverified.md`).
