@@ -42,7 +42,7 @@ public class KdpInteriorTests
             else if (planned.Role == KdpPageRole.Dino)
             {
                 var qr = Assert.Single(images); // the QR code to the Dino Reader page (Slice 37)
-                Assert.Equal(KdpCoverWording.DinoReaderUrl, DecodeQr(qr));
+                Assert.Equal(KdpCoverWording.DinoPageUrl, DecodeQr(qr));
                 var text = string.Join(' ', pdf.GetPage(planned.Position).GetWords().Select(w => w.Text));
                 Assert.Contains(KdpCoverWording.DinoShortAddress, text, StringComparison.Ordinal);
                 Assert.Contains(KdpFrontMatterWording.ListenLine, text, StringComparison.Ordinal);

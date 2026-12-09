@@ -136,14 +136,14 @@ its look is unchanged. A book with no other covers has no such page.
 | What | Value |
 | --- | --- |
 | Background | white, 61 pt side padding, items centred, 18 pt apart, line height 1.35 |
-| QR code | 150 pt, points at `https://dinoreader.sirous.uk/` |
-| Under the QR | "Scan the code, or type" 14 pt `#6E6880`; the short address `dinoreader.sirous.uk` 26 pt bold, letter spacing 0.02 em; "Google Play · App Store · Microsoft Store" 13 pt `#6E6880`; 2 pt apart |
+| QR code | 150 pt, points at the book's tracked go.elinsoft link `https://go.elinsoft.co.uk/books/paperback-<name>-<lang>-<yymm>?q=1` (Slice 52; Core `KdpTrackedLink`) |
+| Under the QR | "Scan the code, or type" 14 pt `#6E6880`; the short address `elinsoft.co.uk/dino` 26 pt bold, letter spacing 0.02 em; "Google Play · App Store · Microsoft Store" 13 pt `#6E6880`; 2 pt apart |
 | Then | "Listen to this story in Dino: Kids Books & Stories." 20 pt |
 | Then | "Want to join in? Pick a character and **speak their lines** yourself!" 24 pt, "speak their lines" bold |
 | Then | the speaking characters' names, each in its R5 colour, 20 pt bold, wrapped, 6 pt row gap, 16 pt column gap |
 
-The short address is one Core constant for all books: `dinoreader.sirous.uk` (owner, 2026-11-25; the mock's
-`dino.sirous.uk` does not exist). The back cover keeps `KdpFrontMatterWording.DinoLine` as it is.
+The short address is one Core constant for all books: `elinsoft.co.uk/dino` (owner, 2026-12-09, Slice 52; it was
+`dinoreader.sirous.uk`, and the mock's `dino.sirous.uk` does not exist). The QR is not that address: it opens the tracked link, so a scan is counted for this book, language and month. The back cover keeps `KdpFrontMatterWording.DinoLine` as it is.
 
 ## Fonts
 

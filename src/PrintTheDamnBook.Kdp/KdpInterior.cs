@@ -18,7 +18,8 @@ public sealed record KdpBookInput(
     IReadOnlyList<byte[]> Pictures,
     KdpBookSettings? Settings = null,
     IReadOnlyList<byte[]>? OtherCovers = null,
-    IReadOnlyList<string>? Cast = null);
+    IReadOnlyList<string>? Cast = null,
+    string? QrUrl = null);
 
 /// <summary>The words of one story page and what was chosen for them.</summary>
 public sealed record KdpStoryResult(int StoryIndex, int Position, double Pt, bool Fits = true, StyledPage? Styled = null);
@@ -106,7 +107,7 @@ public static class KdpInterior
         var circle = KdpImageDecoder.TitleSquare(book.Pictures[KdpTitleCircle.PageFor(saved, book.Pictures.Count) - 1], saved, book.Pictures.Count, TitleCirclePx);
         var endColor = style.MainCharacter is { } main && style.SpeakerColours.TryGetValue(main, out var hex) ? hex : KdpInteriorDocument.Ink;
         var speakers = style.Order.Where(style.SpeakerColours.ContainsKey).Select(name => new KdpSpeakerName(name, style.SpeakerColours[name])).ToList();
-        return new KdpFrontPages(circle, title, titleTint, endTint, endColor, speakers);
+        return new KdpFrontPages(circle, title, titleTint, endTint, endColor, speakers, book.QrUrl);
     }
 
     /// <summary>The round title picture is cut at 300 dpi for its 230 pt.</summary>

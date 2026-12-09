@@ -108,7 +108,7 @@ public class KdpFrontAndBackPagesTests
         using var pdf = PdfDocument.Open(result.Pdf);
         var page = PageOf(pdf, result, KdpPageRole.Dino);
         var words = Words(page);
-        Assert.StartsWith("Scan the code, or type dinoreader.sirous.uk Google Play · App Store · Microsoft Store Listen to this story in Dino: Kids Books & Stories.", words, StringComparison.Ordinal);
+        Assert.StartsWith("Scan the code, or type elinsoft.co.uk/dino Google Play · App Store · Microsoft Store Listen to this story in Dino: Kids Books & Stories.", words, StringComparison.Ordinal);
         Assert.EndsWith("Seagull Kathryn", words, StringComparison.Ordinal); // both speak once: the cast's order
         var address = page.Letters.First(l => l.Value == "d" && l.PointSize > 25);
         Assert.Equal(26, address.PointSize, 0.5);

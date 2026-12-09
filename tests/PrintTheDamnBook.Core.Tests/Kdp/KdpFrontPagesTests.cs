@@ -122,8 +122,8 @@ public class KdpFrontPagesTests
         var page = KdpFrontMatterWording.ListenLine + " " + KdpFrontMatterWording.JoinBefore + KdpFrontMatterWording.JoinBold + KdpFrontMatterWording.JoinAfter;
 
         Assert.Equal(KdpFrontMatterWording.DinoLine, page);
-        Assert.Equal("dinoreader.sirous.uk", KdpCoverWording.DinoShortAddress);
-        Assert.Equal("https://dinoreader.sirous.uk/", KdpCoverWording.DinoReaderUrl);
+        Assert.Equal("elinsoft.co.uk/dino", KdpCoverWording.DinoShortAddress);
+        Assert.Equal("https://elinsoft.co.uk/dino", KdpCoverWording.DinoPageUrl);
     }
 
     [Fact]

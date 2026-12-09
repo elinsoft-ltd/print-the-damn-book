@@ -32,7 +32,8 @@ internal sealed record KdpCoverDrawing(
     KdpTextBox? DinoBox = null,
     string? AuthorLine = null,
     KdpTextBox? AuthorBox = null,
-    ICollection<string>? Facts = null);
+    ICollection<string>? Facts = null,
+    string? QrUrl = null);
 
 /// <summary>
 /// The only drawing code for the KDP cover: one page of the whole wrap, the pictures full bleed, no spine text, the barcode spot kept free of words and the QR code (KDP prints its own white barcode box there).
@@ -590,7 +591,7 @@ internal static class KdpCoverDocument
         }
 
         var rtl = drawing.Direction == ReadingDirection.RightToLeft;
-        var png = KdpQrCode.Png(KdpCoverWording.DinoReaderUrl);
+        var png = KdpQrCode.Png(drawing.QrUrl ?? KdpCoverWording.DinoPageUrl);
         layers.Layer().Element(c => KdpInteriorDocument.InBox(c, placed.Qr).Image(png).UseOriginalImage().FitUnproportionally());
         Lettered(layers, drawing, placed.Words, placed.Look, placed.Pt, (c, color) => (placed.TopAligned ? c.AlignTop() : c.AlignMiddle()).Element(words => Aligned(words, rtl).Text(t => Line(t, KdpCoverWording.DinoLine, placed.Pt, color))));
     }

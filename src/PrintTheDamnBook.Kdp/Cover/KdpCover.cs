@@ -5,7 +5,7 @@ using PrintTheDamnBook.Core.Text;
 namespace PrintTheDamnBook.Kdp.Cover;
 
 /// <summary>What the cover needs: the title, the credits (null when the book has no readable back cover), the two encoded pictures (back null likewise) and the interior's page count.</summary>
-public sealed record KdpCoverInput(string Title, string Language, DinoCredits? Credits, byte[] FrontPicture, byte[]? BackPicture, int PageCount, ReadingDirection Direction = ReadingDirection.LeftToRight, KdpBookSettings? Settings = null);
+public sealed record KdpCoverInput(string Title, string Language, DinoCredits? Credits, byte[] FrontPicture, byte[]? BackPicture, int PageCount, ReadingDirection Direction = ReadingDirection.LeftToRight, KdpBookSettings? Settings = null, string? QrUrl = null);
 
 /// <summary>What was made: the PDF and the facts the check report lists.</summary>
 public sealed record KdpCoverResult(
@@ -101,7 +101,8 @@ public static class KdpCover
             back is null ? null : settings.UsableDinoText?.Box,
             authorLine,
             settings.UsableFrontAuthor?.Box,
-            facts);
+            facts,
+            input.QrUrl);
         return (drawing, front, back, warnings);
     }
 

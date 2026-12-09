@@ -19,12 +19,13 @@ public enum StaleCover
 /// <summary>The <c>check-report.md</c> written beside <c>interior.pdf</c>: what the PDF holds and every warning, so the owner (and later slices) can see it without opening the PDF.</summary>
 public static class KdpCheckReport
 {
-    public static string Build(string title, string language, KdpInteriorResult result, KdpCoverResult? cover = null, string? coverError = null, StaleCover stale = StaleCover.NotApplicable)
+    public static string Build(string title, string language, KdpInteriorResult result, KdpCoverResult? cover = null, string? coverError = null, StaleCover stale = StaleCover.NotApplicable, string? qrUrl = null, DateOnly? month = null, bool hasCredits = true)
     {
         var text = new StringBuilder();
         text.AppendLine(CultureInfo.InvariantCulture, $"# KDP interior check: {title} ({language})");
         text.AppendLine();
         AppendSummary(text, result);
+        AppendEdition(text, qrUrl, month, hasCredits);
         AppendErrors(text, result);
         if (cover is not null)
         {
@@ -49,6 +50,37 @@ public static class KdpCheckReport
         text.AppendLine(CultureInfo.InvariantCulture, $"- Fonts embedded: {fonts.Embedded} of {fonts.Fonts} ({string.Join(", ", fonts.Names)})");
         text.AppendLine(CultureInfo.InvariantCulture, $"- Text pages facing their pictures: {Facing(result.Plan)}");
         text.AppendLine(CultureInfo.InvariantCulture, $"- {TextSizeLine(result)}");
+        text.AppendLine();
+    }
+
+    /// <summary>Slice 52: the printed month and the link both QR codes open, so the owner can read them without opening a PDF.</summary>
+    private static void AppendEdition(StringBuilder text, string? qrUrl, DateOnly? month, bool hasCredits)
+    {
+        if (qrUrl is null && month is null)
+        {
+            return;
+        }
+
+        text.AppendLine("## Edition");
+        text.AppendLine();
+        if (month is { } built && hasCredits)
+        {
+            text.AppendLine(CultureInfo.InvariantCulture, $"- Printed month and © year: {built.ToString("yyyy-MM", CultureInfo.InvariantCulture)} (the month the files were built)");
+        }
+        else if (month is { } builtYear)
+        {
+            text.AppendLine(CultureInfo.InvariantCulture, $"- No date line is printed (the book has no credits); the © line uses the build year, {builtYear.Year.ToString(CultureInfo.InvariantCulture)}.");
+        }
+        else
+        {
+            text.AppendLine("- No date line is printed (the book has no credits).");
+        }
+
+        if (qrUrl is not null)
+        {
+            text.AppendLine(CultureInfo.InvariantCulture, $"- QR code link (back cover and last page): {qrUrl}");
+        }
+
         text.AppendLine();
     }
 

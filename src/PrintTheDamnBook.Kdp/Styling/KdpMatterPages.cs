@@ -144,7 +144,7 @@ internal static class KdpMatterPages
         Frame(body, page, rightToLeft).PaddingHorizontal((float)KdpMatterSpec.DinoSidePaddingPt).AlignMiddle().Column(column =>
         {
             column.Spacing((float)KdpMatterSpec.DinoItemGapPt);
-            column.Item().AlignCenter().Width((float)KdpMatterSpec.QrPt).Image(Cover.KdpQrCode.Png(KdpCoverWording.DinoReaderUrl)).UseOriginalImage().FitWidth();
+            column.Item().AlignCenter().Width((float)KdpMatterSpec.QrPt).Image(Cover.KdpQrCode.Png(front.QrUrl ?? KdpCoverWording.DinoPageUrl)).UseOriginalImage().FitWidth();
             column.Item().Element(AddressBlock);
             column.Item().Element(item => Centered(item, KdpFrontMatterWording.ListenLine, KdpMatterSpec.ListenPt, KdpInteriorDocument.Ink, bold: false));
             column.Item().Element(JoinLine);
