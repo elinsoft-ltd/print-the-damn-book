@@ -30,7 +30,7 @@ The repo is public (2026-10-22), so the site and the app download from public Gi
 | 22 | Dino follow-ups from Slice 20's reviews and tests | planned | | | [22](docs/plan/slices/22-dino-review-followups.md) |
 | 24 | Paid Dino books must be bought before they print ($0.99 print purchase, Store errors, test-build bypass) | parked: skipped by the user 2026-11-18; comes back only when the user asks in an interactive session | | | [24](docs/plan/slices/24-buy-to-print.md) |
 | 26 | Follow-ups from Slices 23 and 25 reviews | planned | | | [26](docs/plan/slices/26-s23-s25-review-followups.md) |
-| 32 | Amazon KDP: Kindle edition | parked: starts only when the owner says in an interactive session that the first two paperbacks sold enough (doc's kill rule) | | | [32](docs/plan/slices/32-kdp-kindle-edition.md) |
+| 32 | Amazon KDP: Kindle edition | planned: unparked by the owner 2026-12-10 ("unpark it", "and build it") | | | [32](docs/plan/slices/32-kdp-kindle-edition.md) |
 | 35 | Amazon KDP follow-ups from Slices 27-31 reviews and the 2026-11-20 live check | planned | | | [35](docs/plan/slices/35-kdp-followups.md) |
 | 39 | Amazon KDP: languages (incl. right-to-left; Farsi/Arabic Kindle keeps Slice 32's gate), keeping published books up to date, series, "Also by" page, author page, short link to the Dino app (merged with old Slices 33 and 40, 2026-12-07) | planned | | | [39](docs/plan/slices/39-kdp-robot-languages-and-updates.md) |
 | 41 | Amazon KDP: "More books" on the last page, and the crop agent places the back-cover words and the Dino QR | verified: built (PR #93), 16 books rebuilt, owner accepted 2026-11-20 | 93 | | [41](docs/plan/slices/41-kdp-more-books-and-back-placement.md) |

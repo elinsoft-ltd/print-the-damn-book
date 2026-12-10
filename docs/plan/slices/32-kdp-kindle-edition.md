@@ -1,5 +1,8 @@
 ### Slice 32 — Amazon KDP: Kindle edition
 
+**Status:** planned. Unparked by the owner on 2026-12-10 while setting up a Kindle eBook in KDP: "unpark it", then
+"and build it". The sales gate below no longer holds.
+
 *Planned 2026-11-19 from the Scope Inbox doc
 [2026-11-18-amazon-kdp-export.md](https://drive.google.com/file/d/16B6KoIGXtHRXaRS8VvQcopP5RyJhcUIM/view?usp=drivesdk)
 (milestone 6). Starts only when the owner says the first two paperbacks sold enough (the doc's kill rule, 2026-11-18:
