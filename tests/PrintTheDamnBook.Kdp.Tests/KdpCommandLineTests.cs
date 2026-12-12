@@ -58,6 +58,15 @@ public class KdpCommandLineTests
     }
 
     [Fact]
+    public void An_author_text_of_drawn_says_the_front_picture_carries_its_author_line()
+    {
+        var parsed = KdpCommandLine.Parse(["a.dino", "--out", "o", "--author-text", "front=drawn"]);
+
+        Assert.Null(parsed.Error);
+        Assert.Equal(new KdpAuthorTextChange(null, true), parsed.Request!.AuthorText);
+    }
+
+    [Fact]
     public void An_author_text_box_is_read_and_clear_removes_it()
     {
         var box = KdpCommandLine.Parse(["a.dino", "--out", "o", "--author-text", "front=0.1,0.78,0.8,0.1"]);

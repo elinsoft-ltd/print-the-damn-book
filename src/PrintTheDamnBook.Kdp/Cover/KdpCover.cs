@@ -30,6 +30,7 @@ public static class KdpCover
     public const string NoBackCoverWarning = "back cover: no Dino back cover read (picture and credits missing; Slice 34)";
     public const string NoCreditsWarning = "back cover: the book has a back cover picture but no readable credits; the credit lines are left out";
     public const string NoAuthorWarning = "cover: the book has no author name (no credits, or a traditional tale nobody retold); the front cover has no author line";
+    public const string DrawnAuthorTitleWarning = "cover: the front picture carries its own author names and the tool cannot see them, so the gold title may overlap them; look at the front window before uploading (or choose the title's box with --text)";
     public const string FrontCutLineWarning = "cover: the front picture may be cut through a character at the trim edge; look at the cover before uploading";
 
     public const string BackCutLineWarning = "cover: the back picture may be cut through a character at the trim edge; look at the cover before uploading";
@@ -80,9 +81,14 @@ public static class KdpCover
         settings = WithAppliedOffsets(settings, front, back);
         AddStaleTextWarnings(settings, back is not null, warnings);
         var authorLine = KdpCoverWording.FrontAuthorLine(input.Credits, input.Language);
-        if (authorLine is null)
+        if (authorLine is null && !settings.FrontAuthorDrawn)
         {
             warnings.Add(NoAuthorWarning);
+        }
+
+        if (settings.FrontAuthorDrawn && !settings.FrontTitleDrawn)
+        {
+            warnings.Add(DrawnAuthorTitleWarning);
         }
 
         var facts = new List<string>();
@@ -102,7 +108,8 @@ public static class KdpCover
             authorLine,
             settings.UsableFrontAuthor?.Box,
             facts,
-            input.QrUrl);
+            input.QrUrl,
+            settings.FrontAuthorDrawn);
         return (drawing, front, back, warnings);
     }
 
@@ -129,7 +136,11 @@ public static class KdpCover
             }
         }
 
-        if (settings.FrontAuthorStale)
+        if (settings.FrontAuthorStale && settings.FrontAuthorDrawn)
+        {
+            warnings.Add($"cover: the drawn-author choice saved for the front cover was made for crop offset {settings.FrontAuthor?.ForOffsetPx} px, the front now uses {settings.CoverOffsetFor(KdpPictureKeys.Front)} px; still no author line is drawn, so look at the front window: the author names drawn in the picture may be cut. Decide it again with --author-text front=drawn.");
+        }
+        else if (settings.FrontAuthorStale)
         {
             warnings.Add("cover: the author box saved for the front cover was made for another crop of its picture, so the bottom band is used; decide it again with --author-text.");
         }

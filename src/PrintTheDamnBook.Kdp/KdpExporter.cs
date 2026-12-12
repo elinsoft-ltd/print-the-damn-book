@@ -17,7 +17,7 @@ namespace PrintTheDamnBook.Kdp;
 /// <param name="CropSheet">True for <c>--crop-sheet</c> (Slice 36): also write the crop sheet and the larger uncut copies for the crop agent.</param>
 /// <param name="CoverText">The crop agent's text box and colours per cover key (<c>--text front=...</c>), saved to <c>kdp.json</c>; a null value clears the choice (<c>--text front=clear</c>); null when none were given (Slice 37).</param>
 /// <param name="DinoText">The colours (and, since Slice 41, the box) of the Dino line beside the QR code (<c>--dino-text back=...</c>); a change with null colours clears them; null when not given (Slice 37).</param>
-/// <param name="AuthorText">The crop agent's box for the front cover's author line (<c>--author-text front=...</c>, Slice 48), saved to <c>kdp.json</c>; a change with a null box clears it; null when not given.</param>
+/// <param name="AuthorText">The crop agent's box for the front cover's author line (<c>--author-text front=...</c>, Slice 48), saved to <c>kdp.json</c>; a change with <c>Drawn</c> (<c>front=drawn</c>, Slice 53) saves the choice that the picture carries its own author line; a change with a null box and not drawn clears it; null when not given.</param>
 /// <param name="OtherBooksFolder">The folder of <c>.dino</c> files whose other books are shown on the last page (<c>--other-books</c>, Slice 41); null leaves the last page as it was.</param>
 /// <param name="BooksOutRoot">The folder that holds each book's output folder, where their <c>kdp.json</c> files are (<c>--books-out</c>); null means the parent of the output folder.</param>
 /// <param name="Clock">The clock that gives the paperback's month (Slice 52); null means the system clock. The month is the one the files are built in (UTC).</param>
@@ -40,7 +40,7 @@ public sealed record KdpExportRequest(
     TimeProvider? Clock = null);
 
 /// <summary>An <c>--author-text front=...</c> request (Slice 48): the box of the front cover's author line to save, or null to clear it.</summary>
-public sealed record KdpAuthorTextChange(KdpTextBox? Box);
+public sealed record KdpAuthorTextChange(KdpTextBox? Box, bool Drawn = false);
 
 /// <summary>A <c>--dino-text</c> request: the colours to save, or null to clear the whole choice; with <paramref name="Box"/> also the box the Dino block (QR code and line) sits in (Slice 41).</summary>
 public sealed record KdpDinoTextChange(KdpTextColors? Colors, KdpTextBox? Box = null);
@@ -389,7 +389,8 @@ public static class KdpExporter
 
         if (request.AuthorText is { } author)
         {
-            settings = author.Box is null ? settings.WithoutFrontAuthor() : settings.WithFrontAuthor(author.Box, usedOffset(KdpPictureKeys.Front));
+            settings = author.Drawn ? settings.WithFrontAuthorDrawn(usedOffset(KdpPictureKeys.Front))
+                : author.Box is null ? settings.WithoutFrontAuthor() : settings.WithFrontAuthor(author.Box, usedOffset(KdpPictureKeys.Front));
         }
 
         if (request.DinoText is { } dino)
