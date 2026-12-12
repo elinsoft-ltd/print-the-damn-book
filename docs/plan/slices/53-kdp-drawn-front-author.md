@@ -1,6 +1,6 @@
 ### Slice 53 — Amazon KDP: a front cover whose picture already carries its author line
 
-**Status:** built (2026-12-12)
+**Status:** built (2026-12-12), merged as PR #125 (c9c99cf)
 
 **Touches:** `src/PrintTheDamnBook.Core/Kdp/` (`KdpBookSettings` and its `kdp.json` read/write), `src/PrintTheDamnBook.Cli/KdpCommandLine.cs`,
 `src/PrintTheDamnBook.Kdp/Cover/` (`KdpCoverDocument.cs`, which also writes the report line), `src/PrintTheDamnBook.Kdp/KdpExporter.cs`,
@@ -64,6 +64,6 @@ Items 1-4 built; 1347+ tests pass, `dotnet format` clean.
 - Skipped #3 (`reviews/drawn-author-medium.md`): "Doc comment omits the new" - reconstructed: comment-only nit, not taken.
 - Skipped #4 (`reviews/drawn-author-medium.md`): "consistent with title-drawn behaviour, no action needed" - the finding itself asks for no action.
 
-#### For CLAUDE.md
+#### For CLAUDE.md (lifted 2026-12-12)
 
 - The KDP cover rule gains: `--author-text front=drawn` (`kdp.json` `covers.front.author.drawn`) draws no author line; a drawn author never carries a box. (Slice 53: docs/plan/slices/53-kdp-drawn-front-author.md)
