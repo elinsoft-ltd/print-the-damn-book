@@ -304,6 +304,38 @@ public class KdpCoverRedesignTests
     }
 
     [Fact]
+    public void A_drawn_author_given_with_an_over_max_offset_is_saved_for_the_offset_used_and_front_clear_removes_it()
+    {
+        var folder = SyntheticBook.NewFolder();
+        try
+        {
+            var dino = SyntheticBook.WriteDino(Path.Combine(folder, "t.dino"), 3);
+            var outFolder = Path.Combine(folder, "out");
+            var request = new KdpExportRequest(dino, "en", outFolder, CoverOffsets: new Dictionary<string, int> { [KdpPictureKeys.Front] = 99999 }, AuthorText: new KdpAuthorTextChange(null, true));
+
+            var first = KdpExporter.Export(request);
+            var saved = KdpBookSettings.Read(Path.Combine(outFolder, KdpBookSettings.FileName));
+            var second = KdpExporter.Export(new KdpExportRequest(dino, "en", outFolder));
+
+            var used = saved.CoverOffsetFor(KdpPictureKeys.Front);
+            Assert.InRange(used, 1, 99998);
+            Assert.True(saved.FrontAuthorDrawn);
+            Assert.Equal(used, saved.FrontAuthor!.ForOffsetPx);
+            Assert.DoesNotContain(first.Warnings, w => w.Contains("drawn-author choice", StringComparison.Ordinal));
+            Assert.DoesNotContain(second.Warnings, w => w.Contains("drawn-author choice", StringComparison.Ordinal));
+
+            KdpExporter.Export(new KdpExportRequest(dino, "en", outFolder, AuthorText: new KdpAuthorTextChange(null)));
+            var cleared = KdpBookSettings.Read(Path.Combine(outFolder, KdpBookSettings.FileName));
+            Assert.False(cleared.FrontAuthorDrawn);
+            Assert.Null(cleared.FrontAuthor);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void A_text_choice_saved_beside_an_over_max_stored_offset_is_stamped_with_the_clamped_offset_and_is_not_stale_later()
     {
         var folder = SyntheticBook.NewFolder();

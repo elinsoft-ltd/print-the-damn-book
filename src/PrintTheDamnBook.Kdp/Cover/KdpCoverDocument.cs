@@ -16,6 +16,7 @@ namespace PrintTheDamnBook.Kdp.Cover;
 /// <param name="Notes">Where a choice that could not be used is reported (the fallback is drawn instead); null when nobody listens.</param>
 /// <param name="AuthorLine">The author line of the front (Slice 48, from Core <see cref="KdpCoverWording.FrontAuthorLine"/>); null when the book has no author name.</param>
 /// <param name="AuthorBox">The crop agent's box for the author line; null uses the bottom band.</param>
+/// <param name="AuthorDrawn">Slice 53: the front picture carries its own author line, so none is drawn (and none is kept clear of).</param>
 /// <param name="Facts">Where what was drawn is reported for the check report (the author line and where it came from); null when nobody listens.</param>
 internal sealed record KdpCoverDrawing(
     string Title,
@@ -33,7 +34,8 @@ internal sealed record KdpCoverDrawing(
     string? AuthorLine = null,
     KdpTextBox? AuthorBox = null,
     ICollection<string>? Facts = null,
-    string? QrUrl = null);
+    string? QrUrl = null,
+    bool AuthorDrawn = false);
 
 /// <summary>
 /// The only drawing code for the KDP cover: one page of the whole wrap, the pictures full bleed, no spine text, the barcode spot kept free of words and the QR code (KDP prints its own white barcode box there).
@@ -198,6 +200,12 @@ internal static class KdpCoverDocument
     /// <summary>The author line of the front in gold under the title's shadow colour, in its own box (Slice 48); left out, with a warning, when it fits nowhere.</summary>
     private static void FrontAuthor(LayersDescriptor layers, KdpCoverDrawing drawing, RectD? titleBox, string? shadow, bool rtl)
     {
+        if (drawing.AuthorDrawn)
+        {
+            Fact(drawing, DrawnAuthorFact);
+            return;
+        }
+
         if (drawing.AuthorLine is not { } line || PlaceAuthor(drawing, line, titleBox, rtl) is not { } placed)
         {
             return;
@@ -285,6 +293,9 @@ internal static class KdpCoverDocument
     /// <summary>The check report's line when the front picture carries its own title (Slice 51).</summary>
     internal const string DrawnTitleFact = "Front title: drawn in the picture (owner's choice)";
 
+    /// <summary>The check report's line when the front picture carries its own author line (Slice 53).</summary>
+    internal const string DrawnAuthorFact = "Front author line: drawn in the picture (owner's choice)";
+
     /// <summary>Records a fact for the check report once (a cover drawn twice must not repeat it).</summary>
     private static void Fact(KdpCoverDrawing drawing, string message)
     {
@@ -350,7 +361,7 @@ internal static class KdpCoverDocument
     /// <summary>The boxes the author line may take on the front (its saved box when usable, and the bottom band); empty when the book has no author line. The title stays clear of them.</summary>
     private static IReadOnlyList<RectD> AuthorBoxes(KdpCoverDrawing drawing, RectD trim, RectD panel)
     {
-        if (drawing.AuthorLine is null)
+        if (drawing.AuthorLine is null || drawing.AuthorDrawn)
         {
             return [];
         }

@@ -175,6 +175,63 @@ public class KdpGoldFrontCoverTests
         Assert.Contains(result.Warnings, w => w.Contains("unchecked against the drawn banner", StringComparison.Ordinal) && w.Contains("author box", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void A_drawn_author_leaves_the_title_once_and_no_author_text_and_says_so_in_the_report_facts()
+    {
+        var settings = KdpBookSettings.Empty.WithFrontAuthorDrawn(0);
+
+        var result = KdpCover.Build(Input(settings: settings));
+
+        using var pdf = PdfDocument.Open(result.Pdf);
+        var text = string.Join(' ', pdf.GetPage(1).GetWords().Select(w => w.Text));
+        Assert.Equal(1, Count(text, "Freddy"));
+        Assert.Equal(0, Count(text, "AUTHOR"));
+        Assert.Contains("Front author line: drawn in the picture (owner's choice)", result.Facts!);
+        Assert.DoesNotContain(result.Facts!, f => f.StartsWith("Front author line: ANN", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.Warnings, w => w.Contains("bottom band", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_drawn_author_with_the_gold_title_warns_that_the_title_may_overlap_the_drawn_names()
+    {
+        var gold = KdpCover.Build(Input(settings: KdpBookSettings.Empty.WithFrontAuthorDrawn(0)));
+        var drawnTitle = KdpCover.Build(Input(settings: KdpBookSettings.Empty.WithCoverText(KdpPictureKeys.Front, KdpCoverText.Drawn()).WithFrontAuthorDrawn(0)));
+        var plain = KdpCover.Build(Input());
+
+        Assert.Contains(KdpCover.DrawnAuthorTitleWarning, gold.Warnings);
+        Assert.DoesNotContain(KdpCover.DrawnAuthorTitleWarning, drawnTitle.Warnings);
+        Assert.DoesNotContain(KdpCover.DrawnAuthorTitleWarning, plain.Warnings);
+    }
+
+    [Fact]
+    public void A_drawn_title_and_a_drawn_author_leave_the_front_with_no_text_and_no_bottom_band_warning()
+    {
+        var settings = KdpBookSettings.Empty.WithCoverText(KdpPictureKeys.Front, KdpCoverText.Drawn()).WithFrontAuthorDrawn(0);
+        var input = new KdpCoverInput("Freddy and the Test", "en", Credits, SyntheticBook.Picture(1), null, 24, Settings: settings);
+
+        var result = KdpCover.Build(input);
+
+        using var pdf = PdfDocument.Open(result.Pdf);
+        var page = pdf.GetPage(1);
+        Assert.DoesNotContain(page.GetWords(), w => w.BoundingBox.Left > page.Width / 2); // the front panel; the plain back panel carries the title
+        Assert.Contains("Front title: drawn in the picture (owner's choice)", result.Facts!);
+        Assert.Contains("Front author line: drawn in the picture (owner's choice)", result.Facts!);
+        Assert.DoesNotContain(result.Warnings, w => w.Contains("unchecked against the drawn banner", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_drawn_author_for_another_crop_still_draws_no_author_line_and_warns_to_look_at_the_window()
+    {
+        var settings = KdpBookSettings.Empty.WithCoverOffset(KdpPictureKeys.Front, 80).WithFrontAuthorDrawn(40);
+
+        var result = KdpCover.Build(Input(settings: settings));
+
+        using var pdf = PdfDocument.Open(result.Pdf);
+        var text = string.Join(' ', pdf.GetPage(1).GetWords().Select(w => w.Text));
+        Assert.Equal(0, Count(text, "AUTHOR"));
+        Assert.Contains(result.Warnings, w => w.Contains("drawn-author choice", StringComparison.Ordinal) && w.Contains("crop offset 40 px", StringComparison.Ordinal) && w.Contains("now uses 80 px", StringComparison.Ordinal));
+    }
+
     private static readonly (int R, int G, int B) GoldRgb = (0xF2, 0xC9, 0x4C);
 
     private static (int R, int G, int B) Rgb(IColor color)

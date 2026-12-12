@@ -194,13 +194,13 @@ public sealed class KdpBookSettings
         return WithCover(coverKey, cover => cover with { Text = null });
     }
 
-    /// <summary>The box chosen for the front cover's author line (Slice 48); null when none was chosen (the bottom band is used).</summary>
+    /// <summary>The choice for the front cover's author line (Slice 48): a box, or (Slice 53) <c>Drawn</c> with no box when the picture carries the names; null when none was chosen (the bottom band is used).</summary>
     public KdpAuthorText? FrontAuthor => _covers.TryGetValue(KdpPictureKeys.Front, out var cover) ? cover.Author : null;
 
     /// <summary>True when the saved author box was decided for a different front crop offset than the one in effect now.</summary>
     public bool FrontAuthorStale => FrontAuthor is { ForOffsetPx: { } forOffset } && forOffset != CoverOffsetFor(KdpPictureKeys.Front);
 
-    /// <summary>The saved author box when it still fits the front crop window; null when none is saved or it is <see cref="FrontAuthorStale"/>.</summary>
+    /// <summary>The saved author choice (a box, or a drawn one with no box) when it still fits the front crop window; null when none is saved or it is <see cref="FrontAuthorStale"/>.</summary>
     public KdpAuthorText? UsableFrontAuthor => FrontAuthorStale ? null : FrontAuthor;
 
     /// <summary>A copy with the front author box set, tied to <paramref name="forOffsetPx"/>.</summary>
@@ -213,6 +213,15 @@ public sealed class KdpBookSettings
         }
 
         return WithCover(KdpPictureKeys.Front, cover => cover with { Author = new KdpAuthorText(box, forOffsetPx) });
+    }
+
+    /// <summary>Slice 53: true when the front picture carries its own author line, so the front draws none (stale or not: the look at the window is the owner's).</summary>
+    public bool FrontAuthorDrawn => FrontAuthor is { Drawn: true };
+
+    /// <summary>A copy that says the front picture carries its own author line, tied to <paramref name="forOffsetPx"/>.</summary>
+    public KdpBookSettings WithFrontAuthorDrawn(int forOffsetPx)
+    {
+        return WithCover(KdpPictureKeys.Front, cover => cover with { Author = KdpAuthorText.DrawnInPicture(forOffsetPx) });
     }
 
     /// <summary>A copy with the front author box removed (the bottom band places the line again).</summary>
@@ -366,7 +375,7 @@ public sealed class KdpBookSettings
     {
         var textOk = cover.Text is null || (cover.Text.DrawnTitle ? key == KdpPictureKeys.Front : cover.Text.HasBoxAndColours);
         var dinoOk = cover.Dino is null || (key == KdpPictureKeys.Back && KdpHexColor.TryNormalize(cover.Dino.Color, out _) && KdpHexColor.TryNormalize(cover.Dino.Shadow, out _) && (cover.Dino.Box?.IsValid ?? true));
-        var authorOk = cover.Author is null || (key == KdpPictureKeys.Front && cover.Author.Box is { IsValid: true });
+        var authorOk = cover.Author is null || (key == KdpPictureKeys.Front && (cover.Author.Drawn ? cover.Author.Box is null : cover.Author.Box is { IsValid: true }));
         return textOk && dinoOk && authorOk;
     }
 

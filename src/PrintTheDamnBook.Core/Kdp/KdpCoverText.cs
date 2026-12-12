@@ -53,10 +53,16 @@ public sealed record KdpCoverText(
 /// <summary>
 /// The box the crop agent chose for the front cover's author line (Slice 48), fractions of the front panel like <see cref="KdpCoverText"/>; the colours are fixed
 /// (gold, <see cref="KdpCoverWording.GoldColor"/>). <see cref="ForOffsetPx"/> is the front crop offset it was decided for; null counts as made for the saved offset.
+/// Slice 53: <see cref="Drawn"/> says the front picture already carries its own author line, so the front draws none; such a choice has no box.
 /// </summary>
 public sealed record KdpAuthorText(
-    [property: JsonPropertyName("box"), JsonRequired] KdpTextBox Box,
-    [property: JsonPropertyName("forOffsetPx"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? ForOffsetPx = null);
+    [property: JsonPropertyName("box"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] KdpTextBox? Box,
+    [property: JsonPropertyName("forOffsetPx"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? ForOffsetPx = null,
+    [property: JsonPropertyName("drawn"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Drawn = false)
+{
+    /// <summary>Slice 53: the front picture carries its own author line; tied to a crop like any other words choice.</summary>
+    public static KdpAuthorText DrawnInPicture(int? forOffsetPx = null) => new(null, forOffsetPx, true);
+}
 
 /// <summary>
 /// What the crop agent chose for the Dino block of the back cover (the QR code with the Dino line beside it, Slice 41): the colours and, optionally, the

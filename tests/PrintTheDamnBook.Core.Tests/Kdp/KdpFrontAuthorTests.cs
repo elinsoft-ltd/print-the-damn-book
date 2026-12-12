@@ -198,6 +198,46 @@ public class KdpFrontAuthorTests
     }
 
     [Fact]
+    public void A_drawn_author_round_trips_through_the_file_and_is_tied_to_its_offset()
+    {
+        var settings = KdpBookSettings.Empty.WithCoverOffset(KdpPictureKeys.Front, 40).WithFrontAuthorDrawn(40);
+
+        var json = settings.ToJson();
+        var read = KdpBookSettings.Parse(json);
+
+        Assert.Contains("\"drawn\": true", json, StringComparison.Ordinal);
+        Assert.True(read.FrontAuthorDrawn);
+        Assert.Equal(KdpAuthorText.DrawnInPicture(40), read.FrontAuthor);
+        Assert.Null(read.UsableFrontAuthor!.Box);
+        Assert.False(read.FrontAuthorStale);
+    }
+
+    [Fact]
+    public void An_author_box_does_not_write_drawn_and_a_drawn_choice_is_replaced_by_a_box_or_cleared()
+    {
+        var boxed = KdpBookSettings.Empty.WithFrontAuthorDrawn(0).WithFrontAuthor(new KdpTextBox(0.1, 0.8, 0.8, 0.1), 0);
+        Assert.False(boxed.FrontAuthorDrawn);
+        Assert.DoesNotContain("drawn", boxed.ToJson(), StringComparison.Ordinal);
+
+        var cleared = KdpBookSettings.Empty.WithFrontAuthorDrawn(0).WithoutFrontAuthor();
+        Assert.False(cleared.FrontAuthorDrawn);
+        Assert.Null(cleared.FrontAuthor);
+    }
+
+    [Fact]
+    public void A_drawn_author_on_the_back_or_an_empty_author_entry_is_refused()
+    {
+        Assert.Throws<KdpSettingsException>(() => KdpBookSettings.Parse("""{"pages":{},"covers":{"back":{"author":{"drawn":true}}}}"""));
+        Assert.Throws<KdpSettingsException>(() => KdpBookSettings.Parse("""{"pages":{},"covers":{"front":{"author":{"forOffsetPx":3}}}}"""));
+    }
+
+    [Fact]
+    public void A_drawn_author_with_a_box_is_refused()
+    {
+        Assert.Throws<KdpSettingsException>(() => KdpBookSettings.Parse("""{"pages":{},"covers":{"front":{"author":{"drawn":true,"box":{"left":0.9,"top":0.1,"width":0.5,"height":0.2}}}}}"""));
+    }
+
+    [Fact]
     public void An_author_entry_on_the_back_or_with_a_bad_box_is_refused()
     {
         Assert.Throws<KdpSettingsException>(() => KdpBookSettings.Parse("""{"pages":{},"covers":{"back":{"author":{"box":{"left":0.1,"top":0.1,"width":0.5,"height":0.2}}}}}"""));
